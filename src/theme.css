@@ -1,0 +1,82 @@
+/* The only file with hex values. They come from docs/UI_GUIDE.md. */
+:root {
+  --sg-primary: #0B5CAB;
+  --sg-page-bg: #F4F7FB;
+  --sg-card-bg: #FFFFFF;
+  --sg-border: #E3E9F2;
+  --sg-text: #1F2937;
+  --sg-text-muted: #5B6675;
+
+  --sg-normal-text: #1E6B34;
+  --sg-normal-bg: #E6F4EA;
+
+  --sg-overtime-text: #7A4B00;
+  --sg-overtime-bg: #FFF3D6;
+
+  /* Short rest and overlap share these colours */
+  --sg-rest-text: #9B1C1C;
+  --sg-rest-bg: #FDE8E8;
+}
+
+/* Our colours on top of Bootstrap */
+body {
+  --bs-body-bg: var(--sg-page-bg);
+  --bs-body-color: var(--sg-text);
+  --bs-secondary-color: var(--sg-text-muted);
+}
+
+.card {
+  --bs-card-bg: var(--sg-card-bg);
+  --bs-card-border-color: var(--sg-border);
+  --bs-card-border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
+}
+
+.btn {
+  min-height: 44px;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--sg-primary);
+  --bs-btn-border-color: var(--sg-primary);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--sg-primary) 85%, black);
+  --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+  --bs-btn-active-bg: var(--bs-btn-hover-bg);
+  --bs-btn-active-border-color: var(--bs-btn-hover-bg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--sg-primary);
+  outline-offset: 2px;
+}
+
+.brand-icon {
+  color: var(--sg-primary);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.status-card {
+  max-width: 26rem;
+}
+
+.status-badge {
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+}
+
+.status-ok {
+  background: var(--sg-normal-bg);
+  color: var(--sg-normal-text);
+}
+
+.status-problem {
+  background: var(--sg-rest-bg);
+  color: var(--sg-rest-text);
+}
+
+.status-unknown {
+  background: var(--sg-page-bg);
+  color: var(--sg-text-muted);
+}
