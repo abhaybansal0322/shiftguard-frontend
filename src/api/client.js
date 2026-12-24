@@ -76,6 +76,11 @@ export function getShifts(from, to, employeeId) {
   return request(`/shifts?from=${from}&to=${to}${employeeId ? `&employeeId=${employeeId}` : ''}`)
 }
 
+/** This week's totals, the last 6 weeks and each person, for a manager. */
+export function getTeamDashboard() {
+  return request('/dashboard/team')
+}
+
 /** The next shift, the rest before it and the hours this week, for an employee. */
 export function getMyWeek() {
   return request('/my-week')

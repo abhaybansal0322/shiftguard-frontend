@@ -80,7 +80,7 @@ function RequestDetails({ id, isManager, backLink }) {
   return (
     <>
       <title>Support request · ShiftGuard</title>
-      <Link to="/support" className="back-link">
+      <Link to="/support" className="text-link mb-2">
         <i className="bi bi-arrow-left me-2" aria-hidden="true" />
         Back to Support
       </Link>
@@ -102,6 +102,11 @@ function RequestDetails({ id, isManager, backLink }) {
       {request && (
         <section className="card request-card p-4">
           <h2 className="h4">{request.employeeName}</h2>
+          {isManager && (
+            <Link to={`/team-shifts?person=${request.employeeId}`} className="text-link align-self-start">
+              See {request.employeeName.split(' ')[0]}’s shifts
+            </Link>
+          )}
           <p className="request-badges">
             <Badge type={request.status} />
             <Badge type={request.urgency} />

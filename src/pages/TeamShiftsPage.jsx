@@ -32,10 +32,9 @@ async function checkAlerts({ employeeId, employeeName, startTime }) {
 }
 
 export default function TeamShiftsPage() {
-  const [monday, goToWeekOf] = useWeek()
+  const [monday, goToWeekOf, askedPerson] = useWeek()
   const team = useLoad(getTeam, 'team')
   const week = useLoad(loadWeek, monday)
-  const [personId, setPersonId] = useState('')
   // null, or { shift } to open one, or {} to add one
   const [form, setForm] = useState(null)
   const [message, setMessage] = useState(null)
@@ -44,8 +43,11 @@ export default function TeamShiftsPage() {
   const today = getToday()
   const days = daysOfWeek(monday)
   const error = team.error ?? week.error
+  // The address can name someone who is not in the team, which means everyone
+  const personId = team.data?.some((person) => String(person.id) === askedPerson) ? askedPerson : ''
   const people = team.data?.filter((person) => !personId || person.id === Number(personId))
-  const shifts = week.data?.filter((shift) => !personId || shift.employeeId === Number(personId))
+  // Only once the team is here, so that a link to one person never shows everyone first
+  const shifts = team.data && week.data?.filter((shift) => !personId || shift.employeeId === Number(personId))
   const isLocked = form?.shift && form.shift.actualHours !== null
   const on = (date) => (shift) => dateOf(shift.startTime) === date
 
@@ -61,8 +63,7 @@ export default function TeamShiftsPage() {
     // The shift that was opened may have moved or gone, so the focus goes to a button that is always there
     addButton.current?.focus()
     if (savedShift) {
-      if (personId && savedShift.employeeId !== Number(personId)) setPersonId('')
-      goToWeekOf(dateOf(savedShift.startTime))
+      goToWeekOf(dateOf(savedShift.startTime), savedShift.employeeId === Number(personId) ? personId : '')
       checkAlerts(savedShift).then(
         (checked) => setMessage((current) => (current === first ? checked : current)),
         () => {}, // Keep "Shift saved." and say nothing about alerts
@@ -208,7 +209,7 @@ export default function TeamShiftsPage() {
         monday={monday}
         onGoTo={(date) => {
           setMessage(null)
-          goToWeekOf(date)
+          goToWeekOf(date, personId)
         }}
       >
         <div className="week-filter">
@@ -219,7 +220,7 @@ export default function TeamShiftsPage() {
             id="person"
             className="form-select"
             value={personId}
-            onChange={(event) => setPersonId(event.target.value)}
+            onChange={(event) => goToWeekOf(monday, event.target.value)}
           >
             <option value="">Everyone</option>
             {team.data?.map(({ id, name }) => (

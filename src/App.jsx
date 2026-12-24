@@ -4,6 +4,7 @@ import { clearToken, getProfile, hasToken, login, onSessionExpired } from './api
 import Layout from './components/Layout.jsx'
 import MessageCard from './components/MessageCard.jsx'
 import AlertLimitsPage from './pages/AlertLimitsPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MyShiftsPage from './pages/MyShiftsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -106,6 +107,7 @@ export default function App() {
       )
     }
     if (path === '/my-shifts') return <MyShiftsPage managerName={profile.managerName} />
+    if (path === '/dashboard') return <DashboardPage />
     if (path === '/team-shifts') return <TeamShiftsPage />
     if (path === '/alert-limits') return <AlertLimitsPage />
     if (path === '/support') return <SupportPage profile={profile} />
