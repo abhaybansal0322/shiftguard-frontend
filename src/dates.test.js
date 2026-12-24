@@ -8,6 +8,7 @@ import {
   longDate,
   minutesBetween,
   mondayOf,
+  dateAndTime,
   relativeDay,
   shiftTimes,
   weekTitle,
@@ -62,4 +63,8 @@ test('near days are named', () => {
   assert.equal(relativeDay('2027-01-01', '2026-12-31'), 'Tomorrow')
   assert.equal(relativeDay('2027-01-02', '2026-12-31'), 'Sat 2 Jan')
   assert.equal(longDate('2026-12-24'), '24 December 2026')
+})
+
+test('a date and time are written in full', () => {
+  assert.equal(dateAndTime('2026-12-24T14:05'), '24 December 2026 at 14:05')
 })

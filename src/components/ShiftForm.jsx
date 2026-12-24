@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { createShift, deleteShift, updateShift } from '../api/client.js'
 import { addDays, dateOf, dayText, formatLength, isDate, minutesBetween, shiftTimes, timeOf } from '../dates.js'
 import AlertBadges from './AlertBadges.jsx'
+import BusyButton from './BusyButton.jsx'
 import Dialog from './Dialog.jsx'
 import FieldError from './FieldError.jsx'
 
@@ -143,7 +144,6 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
       {error.message}
     </p>
   )
-  const spinner = busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
   const minutes = minutesBetween(values.startDate, values.startTime, values.endDate, values.endTime)
 
   let title = shift ? 'Edit shift' : 'Add shift'
@@ -161,10 +161,9 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
             <button type="button" className="btn btn-quiet" autoFocus onClick={() => setAskingToDelete(false)}>
               Keep shift
             </button>
-            <button type="button" className="btn btn-danger" aria-disabled={busy} onClick={remove}>
-              {spinner}
-              {busy ? 'Deleting…' : 'Delete shift'}
-            </button>
+            <BusyButton look="btn-danger" busy={busy} busyText="Deleting…" onClick={remove}>
+              Delete shift
+            </BusyButton>
           </div>
         </>
       ) : (
@@ -214,11 +213,9 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
             {minutes > 0 && `Length: ${formatLength(minutes)}`}
           </p>
           <div className="dialog-buttons">
-            {/* Not disabled while saving, because that would drop the keyboard focus */}
-            <button type="submit" className="btn btn-primary" aria-disabled={busy}>
-              {spinner}
-              {busy ? 'Saving…' : 'Save'}
-            </button>
+            <BusyButton type="submit" busy={busy}>
+              Save
+            </BusyButton>
             <button type="button" className="btn btn-quiet" onClick={() => dialog.current.close()}>
               Cancel
             </button>

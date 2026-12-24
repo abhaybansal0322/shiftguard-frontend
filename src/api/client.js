@@ -97,6 +97,23 @@ export function logHours(id, actualHours) {
   return request(`/shifts/${id}/actual-hours`, { method: 'PATCH', body: { actualHours } })
 }
 
+/** Own requests for an employee, the team's for a manager. */
+export function getSupportRequests() {
+  return request('/support-requests')
+}
+
+export function getSupportRequest(id) {
+  return request(`/support-requests/${id}`)
+}
+
+export function createSupportRequest(supportRequest) {
+  return request('/support-requests', { method: 'POST', body: supportRequest })
+}
+
+export function changeSupportStatus(id, status) {
+  return request(`/support-requests/${id}/status`, { method: 'PATCH', body: { status } })
+}
+
 export function getAlertLimits() {
   return request('/alert-limits')
 }

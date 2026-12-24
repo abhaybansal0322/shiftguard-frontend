@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { changeAlertLimits, getAlertLimits } from '../api/client.js'
+import BusyButton from '../components/BusyButton.jsx'
 import FieldError from '../components/FieldError.jsx'
 import LoadError from '../components/LoadError.jsx'
 import Placeholder from '../components/Placeholder.jsx'
-import { dateOf, longDate, timeOf } from '../dates.js'
+import { dateAndTime } from '../dates.js'
 import useLoad from '../useLoad.js'
 
 // The names match the fields in the API and in its errors
@@ -105,14 +106,13 @@ function LimitsForm({ limits }) {
       <p>These limits apply to everyone, straight away.</p>
       <p className="text-body-secondary">
         {saved.updatedAt
-          ? `Last changed by ${saved.updatedBy} on ${longDate(dateOf(saved.updatedAt))} at ${timeOf(saved.updatedAt)}`
+          ? `Last changed by ${saved.updatedBy} on ${dateAndTime(saved.updatedAt)}`
           : 'These are the starting limits.'}
       </p>
       <div className="dialog-buttons">
-        <button type="submit" className="btn btn-primary" aria-disabled={busy}>
-          {busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
-          {busy ? 'Saving…' : 'Save'}
-        </button>
+        <BusyButton type="submit" busy={busy}>
+          Save
+        </BusyButton>
       </div>
     </form>
   )

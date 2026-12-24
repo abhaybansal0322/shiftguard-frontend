@@ -20,6 +20,10 @@
   --sg-rest-text: #9B1C1C;
   --sg-rest-bg: #FDE8E8;
 
+  /* A support request in progress. The other support badges reuse the colours here. */
+  --sg-progress-text: #5B3E96;
+  --sg-progress-bg: #EFEAF9;
+
   /* General errors, such as a wrong password */
   --sg-error-text: #9B1C1C;
   --sg-error-bg: #FDE8E8;
@@ -159,7 +163,7 @@ body {
   padding-left: 1.25rem;
 }
 
-/* Alert badges */
+/* Badges for alerts, support status and urgency */
 .alert-badges {
   display: grid;
   gap: 0.375rem;
@@ -172,7 +176,7 @@ body {
   gap: 0.25rem 0.5rem;
 }
 
-.alert-badge {
+.sg-badge {
   border-radius: 6px;
   display: inline-flex;
   font-size: 0.875rem;
@@ -182,14 +186,35 @@ body {
   white-space: nowrap;
 }
 
-.alert-rest {
+.badge-red {
   background: var(--sg-rest-bg);
   color: var(--sg-rest-text);
 }
 
-.alert-overtime {
+.badge-amber {
   background: var(--sg-overtime-bg);
   color: var(--sg-overtime-text);
+}
+
+.badge-blue {
+  background: var(--sg-primary-tint);
+  color: var(--sg-primary);
+}
+
+.badge-purple {
+  background: var(--sg-progress-bg);
+  color: var(--sg-progress-text);
+}
+
+.badge-green {
+  background: var(--sg-normal-bg);
+  color: var(--sg-normal-text);
+}
+
+.badge-plain {
+  background: var(--sg-page-bg);
+  box-shadow: inset 0 0 0 1px var(--sg-border);
+  color: var(--sg-text-muted);
 }
 
 .full-page {
@@ -856,26 +881,26 @@ body {
 }
 
 /* The block already has the colour, and the columns are narrow */
-.shift-block .alert-badge {
+.shift-block .sg-badge {
   font-size: inherit;
   gap: 0.25rem;
   padding: 0;
 }
 
 /* A shift with alerts takes their colour. With both, red comes last and wins. */
-.shift-block:has(.alert-overtime) {
+.shift-block:has(.badge-amber) {
   background: var(--sg-overtime-bg);
   border-color: color-mix(in srgb, var(--sg-overtime-text) 30%, white);
   color: var(--sg-overtime-text);
 }
 
-.shift-block:has(.alert-rest) {
+.shift-block:has(.badge-red) {
   background: var(--sg-rest-bg);
   border-color: color-mix(in srgb, var(--sg-rest-text) 30%, white);
   color: var(--sg-rest-text);
 }
 
-.shift-block:has(.alert-badge):hover {
+.shift-block:has(.sg-badge):hover {
   border-color: currentColor;
 }
 
@@ -930,7 +955,7 @@ body {
   padding: 0.5rem;
 }
 
-.team-grid .alert-badge {
+.team-grid .sg-badge {
   font-size: 0.8125rem;
   letter-spacing: -0.01em;
 }
@@ -965,6 +990,97 @@ body {
 
 .limits-input .form-control {
   width: 8rem;
+}
+
+/* Support */
+.back-link,
+.support-notices a {
+  color: var(--sg-primary);
+}
+
+.request-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0 0 2rem;
+  max-width: 48rem;
+  padding: 0;
+}
+
+.request-row {
+  color: inherit;
+  display: grid;
+  gap: 0.375rem;
+  padding: 1rem;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.request-row:hover {
+  border-color: var(--sg-primary);
+}
+
+.request-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.request-preview {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.request-card {
+  max-width: 48rem;
+}
+
+.request-message {
+  /* Keeps the line breaks that were typed */
+  white-space: pre-wrap;
+}
+
+.back-link {
+  align-items: center;
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+  min-height: 44px;
+}
+
+.urgency-option {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.375rem 0;
+}
+
+.urgency-option .form-check-input {
+  border-color: var(--sg-input-border);
+  flex-shrink: 0;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  width: 1.25rem;
+}
+
+.urgency-option .form-check-input:checked {
+  background-color: var(--sg-primary);
+  border-color: var(--sg-primary);
+}
+
+/* Stays in view, because the button that was used can be far down the page */
+.support-notices {
+  max-width: 48rem;
+  position: sticky;
+  top: 1rem;
+  z-index: 5;
+}
+
+.support-notices .notice {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
 }
 
 /* The forms and other pop-ups. A form fills the screen on phones. */
@@ -1024,6 +1140,11 @@ body:has(.shift-dialog[open]) {
 }
 
 @media (max-width: 767.98px) {
+  /* Below the top bar */
+  .support-notices {
+    top: 4.5rem;
+  }
+
   .week-buttons,
   .week-filter {
     width: 100%;
@@ -1069,6 +1190,7 @@ body:has(.shift-dialog[open]) {
 
 @media (prefers-reduced-motion: reduce) {
   .app-menu a,
+  .request-row,
   .shift-block {
     transition: none;
   }

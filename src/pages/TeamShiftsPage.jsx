@@ -77,8 +77,8 @@ export default function TeamShiftsPage() {
   }
 
   let content
-  if (error) {
-    content = <LoadError message={error.message} onTryAgain={tryAgain} />
+  if (error && !(team.data && week.data)) {
+    content = null
   } else if (team.data?.length === 0) {
     content = (
       <EmptyCard icon="bi-people" heading="No one is in your team yet">
@@ -231,6 +231,7 @@ export default function TeamShiftsPage() {
         </div>
       </WeekNav>
 
+      {error && <LoadError message={error.message} onTryAgain={tryAgain} />}
       {content}
 
       {isLocked && <LockedShift shift={form.shift} onClose={() => setForm(null)} />}

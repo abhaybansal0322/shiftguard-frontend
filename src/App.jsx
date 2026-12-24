@@ -7,6 +7,8 @@ import AlertLimitsPage from './pages/AlertLimitsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MyShiftsPage from './pages/MyShiftsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import SupportPage from './pages/SupportPage.jsx'
+import SupportRequestPage from './pages/SupportRequestPage.jsx'
 import TeamShiftsPage from './pages/TeamShiftsPage.jsx'
 import { ALL_PATHS, ROLES } from './roles.js'
 
@@ -87,6 +89,12 @@ export default function App() {
     </Link>
   )
 
+  const supportLink = (
+    <Link className="btn btn-primary" to="/support">
+      Back to Support
+    </Link>
+  )
+
   function pageFor(path) {
     const item = menu.find((menuItem) => menuItem.path === path)
     if (!item) {
@@ -97,9 +105,10 @@ export default function App() {
         </MessageCard>
       )
     }
-    if (path === '/my-shifts') return <MyShiftsPage />
+    if (path === '/my-shifts') return <MyShiftsPage managerName={profile.managerName} />
     if (path === '/team-shifts') return <TeamShiftsPage />
     if (path === '/alert-limits') return <AlertLimitsPage />
+    if (path === '/support') return <SupportPage profile={profile} />
     if (path === '/profile') return <ProfilePage profile={profile} />
     return (
       <MessageCard title={item.label} heading="Coming soon" icon={item.icon}>
@@ -116,6 +125,16 @@ export default function App() {
         {ALL_PATHS.map((path) => (
           <Route key={path} path={path} element={pageFor(path)} />
         ))}
+        {/* Open to every role, because the backend decides who may read a request */}
+        <Route
+          path="/support/:id"
+          element={
+            <SupportRequestPage
+              isManager={profile.role === 'MANAGER'}
+              backLink={profile.role === 'ADMIN' ? homeLink : supportLink}
+            />
+          }
+        />
         <Route
           path="*"
           element={

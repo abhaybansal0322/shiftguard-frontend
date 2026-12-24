@@ -2,9 +2,10 @@ import { dateOf, formatLength, getNow, relativeDay, shiftTimes } from '../dates.
 import { hoursText, roundHours } from '../hours.js'
 import AlertBadges from './AlertBadges.jsx'
 import Placeholder from './Placeholder.jsx'
+import SupportButton from './SupportButton.jsx'
 
 /** The current or next shift, and the hours this week. Without a week, it is loading. */
-export default function MyWeekCard({ week }) {
+export default function MyWeekCard({ week, onAsk }) {
   const next = week?.nextShift
   const hasStarted = next && next.startTime <= getNow()
   const over = week ? week.hoursThisWeek - week.maxWeeklyHours : 0
@@ -24,6 +25,7 @@ export default function MyWeekCard({ week }) {
               </p>
             )}
             <AlertBadges alerts={next.alerts} showMessages />
+            <SupportButton shift={next} onAsk={onAsk} />
           </>
         )}
       </section>

@@ -79,6 +79,11 @@ export function longDate(date) {
   return format(date, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+/** Such as 24 December 2026 at 14:20 */
+export function dateAndTime(localTime) {
+  return `${longDate(dateOf(localTime))} at ${timeOf(localTime)}`
+}
+
 /** Such as 21 to 27 December 2026. Repeats the month and year only when they change. */
 export function weekTitle(monday) {
   const sunday = addDays(monday, 6)

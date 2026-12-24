@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { logHours } from '../api/client.js'
 import { dateOf, dayText, shiftTimes } from '../dates.js'
 import { shiftLength, toQuarters } from '../hours.js'
+import BusyButton from './BusyButton.jsx'
 import Dialog from './Dialog.jsx'
 import FieldError from './FieldError.jsx'
 
@@ -104,10 +105,9 @@ export default function LogHoursForm({ shift, onSaved, onGone, onClose }) {
           <FieldError id="hours-error" message={mistake} />
         </fieldset>
         <div className="dialog-buttons">
-          <button type="submit" className="btn btn-primary" aria-disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
-            {busy ? 'Saving…' : 'Save'}
-          </button>
+          <BusyButton type="submit" busy={busy}>
+            Save
+          </BusyButton>
           <button type="button" className="btn btn-quiet" onClick={() => dialog.current.close()}>
             Cancel
           </button>
