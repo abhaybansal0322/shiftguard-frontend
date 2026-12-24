@@ -66,3 +66,24 @@ export async function login(email, password) {
 export function getProfile() {
   return request('/me')
 }
+
+export function getTeam() {
+  return request('/team')
+}
+
+/** Own shifts for an employee, team shifts for a manager. Both dates are included. */
+export function getShifts(from, to) {
+  return request(`/shifts?from=${from}&to=${to}`)
+}
+
+export function createShift(shift) {
+  return request('/shifts', { method: 'POST', body: shift })
+}
+
+export function updateShift(id, times) {
+  return request(`/shifts/${id}`, { method: 'PUT', body: times })
+}
+
+export function deleteShift(id) {
+  return request(`/shifts/${id}`, { method: 'DELETE' })
+}

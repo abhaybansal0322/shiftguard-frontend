@@ -10,7 +10,9 @@ export default function Layout({ profile, onSignOut }) {
 
   // Without this, a keyboard or screen reader user is not told that the page changed
   useEffect(() => {
-    main.current.focus()
+    // Without preventScroll, the browser hides the page heading behind the top bar on phones
+    main.current.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
   }, [pathname])
 
   return (

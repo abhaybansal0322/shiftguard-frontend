@@ -1,21 +1,12 @@
 import { useState } from 'react'
 import DemoAccounts from '../components/DemoAccounts.jsx'
+import FieldError from '../components/FieldError.jsx'
 
 const BENEFITS = [
   { icon: 'bi-calendar-week', text: 'See your shifts and hours' },
   { icon: 'bi-moon-stars', text: 'Know when you need rest' },
   { icon: 'bi-chat-heart', text: 'Ask for support privately' },
 ]
-
-function FieldError({ id, message }) {
-  if (!message) return null
-  return (
-    <p id={id} className="field-error">
-      <i className="bi bi-exclamation-circle me-1" aria-hidden="true" />
-      {message}
-    </p>
-  )
-}
 
 export default function LoginPage({ notice, onSignIn }) {
   const [email, setEmail] = useState('')

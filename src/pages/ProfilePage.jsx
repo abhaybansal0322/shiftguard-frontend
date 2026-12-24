@@ -1,9 +1,5 @@
+import Initials from '../components/Initials.jsx'
 import { ROLES } from '../roles.js'
-
-function initials(name) {
-  const words = name.trim().split(/\s+/)
-  return words[0][0] + (words.length > 1 ? words.at(-1)[0] : '')
-}
 
 export default function ProfilePage({ profile }) {
   const details = [
@@ -20,9 +16,7 @@ export default function ProfilePage({ profile }) {
       <section className="card profile-card">
         <div className="card-body p-4">
           <div className="d-flex align-items-center gap-3 mb-4">
-            <span className="profile-initials" aria-hidden="true">
-              {initials(profile.name)}
-            </span>
+            <Initials name={profile.name} />
             <div>
               <h2 className="h4 mb-1">{profile.name}</h2>
               <p className="text-body-secondary mb-0">{ROLES[profile.role].label}</p>

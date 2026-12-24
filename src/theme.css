@@ -26,6 +26,8 @@
   /* Mixed from the colours above */
   --sg-primary-dark: color-mix(in srgb, var(--sg-primary) 75%, black);
   --sg-primary-tint: color-mix(in srgb, var(--sg-primary) 10%, white);
+  --sg-primary-line: color-mix(in srgb, var(--sg-primary) 30%, white); /* edges of shift blocks */
+  --sg-error-dark: color-mix(in srgb, var(--sg-error-text) 85%, black); /* hover on the red button */
 }
 
 /* Our colours on top of Bootstrap */
@@ -68,28 +70,56 @@ body {
   --bs-btn-active-border-color: var(--sg-primary);
 }
 
+/* Only for the button that confirms a delete */
+.btn-danger {
+  font-weight: 600;
+  --bs-btn-bg: var(--sg-error-text);
+  --bs-btn-border-color: var(--sg-error-text);
+  --bs-btn-hover-bg: var(--sg-error-dark);
+  --bs-btn-hover-border-color: var(--sg-error-dark);
+  --bs-btn-active-bg: var(--sg-error-dark);
+  --bs-btn-active-border-color: var(--sg-error-dark);
+}
+
+/* Opens the delete question, so it stays quiet */
+.btn-delete {
+  --bs-btn-color: var(--sg-error-text);
+  --bs-btn-hover-color: var(--sg-error-text);
+  --bs-btn-hover-bg: var(--sg-error-bg);
+  --bs-btn-active-color: var(--sg-error-text);
+  --bs-btn-active-bg: var(--sg-error-bg);
+}
+
 .form-label {
   font-weight: 600;
 }
 
-.form-control {
+.form-control,
+.form-select {
   background: var(--sg-card-bg);
   border-color: var(--sg-input-border);
   min-height: 48px;
+}
+
+.form-select {
+  /* Keeps Bootstrap's arrow, which the background above removes */
+  background: var(--sg-card-bg) var(--bs-form-select-bg-img) no-repeat right 0.75rem center / 16px 12px;
 }
 
 .form-control:focus {
   background: var(--sg-card-bg);
 }
 
-.form-control[aria-invalid='true'] {
+.form-control[aria-invalid='true'],
+.form-select[aria-invalid='true'] {
   border-color: var(--sg-error-text);
 }
 
 /* Bootstrap swaps the outline for a faint glow, so buttons and inputs are named here */
 :focus-visible,
 .btn:focus-visible,
-.form-control:focus-visible {
+.form-control:focus-visible,
+.form-select:focus-visible {
   box-shadow: none;
   outline: 3px solid var(--sg-primary);
   outline-offset: 2px;
@@ -118,6 +148,11 @@ body {
   color: var(--sg-error-text);
 }
 
+.notice-success {
+  background: var(--sg-normal-bg);
+  color: var(--sg-normal-text);
+}
+
 .full-page {
   align-items: center;
   display: flex;
@@ -134,7 +169,7 @@ body {
 }
 
 .message-icon,
-.profile-initials {
+.initials {
   align-items: center;
   background: var(--sg-primary-tint);
   border-radius: 50%;
@@ -437,6 +472,11 @@ body {
 }
 
 @media (max-width: 767.98px) {
+  /* Keeps a focused button clear of the top bar and the bottom menu */
+  html {
+    scroll-padding: 5rem 0;
+  }
+
   .app-brand span,
   .app-role {
     display: none;
@@ -513,11 +553,17 @@ body {
   max-width: 40rem;
 }
 
-.profile-initials {
+.initials {
   background: var(--sg-primary);
   color: white;
   font-size: 1.5rem;
   font-weight: 600;
+}
+
+.initials-small {
+  font-size: 0.875rem;
+  height: 2.5rem;
+  width: 2.5rem;
 }
 
 .profile-details {
@@ -544,8 +590,282 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Shifts: shared by My shifts and Team shifts */
+.page-heading {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.week-nav {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.week-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+  width: 100%;
+}
+
+.week-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.week-filter {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.week-summary {
+  font-weight: 600;
+}
+
+.day-cards {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  max-width: 48rem;
+  padding: 0;
+}
+
+.day-card {
+  align-items: center;
+  flex-direction: row;
+  gap: 1rem;
+  min-height: 5.5rem;
+  padding: 0.875rem 1rem;
+}
+
+.day-card-empty {
+  background: transparent;
+  box-shadow: none;
+  color: var(--sg-text-muted);
+  min-height: 0;
+  padding-block: 0.5rem;
+}
+
+.day-card.is-today {
+  border-color: var(--sg-primary);
+}
+
+.day-label {
+  flex-shrink: 0;
+  font-size: 1rem;
+  margin: 0;
+  width: 4.5rem;
+}
+
+.day-weekday {
+  color: var(--sg-text-muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.day-date {
+  display: block;
+  font-weight: 600;
+}
+
+.day-card-empty .day-date {
+  font-weight: 400;
+}
+
+.day-today {
+  background: var(--sg-primary);
+  border-radius: 6px;
+  color: white;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.5rem;
+}
+
+.day-shifts {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.shift-time {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.shift-placeholder {
+  border-radius: 8px;
+  height: 2.75rem;
+  width: 100%;
+}
+
+/* Team shifts */
+.shift-block {
+  background: var(--sg-primary-tint);
+  border: 1px solid var(--sg-primary-line);
+  border-radius: 8px;
+  color: var(--sg-primary-dark);
+  display: block;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.shift-block:hover {
+  border-color: var(--sg-primary);
+}
+
+.shift-block-name {
+  display: block;
+  font-weight: 400;
+}
+
+.team-grid {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.team-grid th,
+.team-grid td {
+  border-bottom: 1px solid var(--sg-border);
+  padding: 0.75rem 0.375rem;
+  vertical-align: top;
+}
+
+.team-grid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.team-grid tr > :first-child {
+  padding-left: 1rem;
+  width: 13rem;
+}
+
+.team-grid td {
+  height: 6.25rem;
+}
+
+.team-grid .is-today {
+  background: var(--sg-page-bg);
+}
+
+.team-grid .shift-block {
+  font-size: 0.875rem;
+  padding: 0.5rem;
+}
+
+.team-grid .shift-block + .shift-block {
+  margin-top: 0.375rem;
+}
+
+.team-person {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.team-detail {
+  color: var(--sg-text-muted);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* Add and edit form. It fills the screen on phones. */
+.shift-dialog {
+  background: var(--sg-card-bg);
+  border: 0;
+  color: var(--sg-text);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  padding: 1.5rem;
+  width: 100vw;
+}
+
+.shift-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+/* The page behind must not scroll */
+body:has(.shift-dialog[open]) {
+  overflow: hidden;
+}
+
+.shift-fields {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shift-fields-wide {
+  grid-column: 1 / -1;
+}
+
+.shift-length {
+  font-weight: 600;
+  /* Keeps its space while it is empty, so the buttons do not move */
+  margin: 1.25rem 0;
+  min-height: 1.5rem;
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .week-buttons,
+  .week-filter {
+    width: 100%;
+  }
+
+  .week-buttons .btn {
+    flex: 1;
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .shift-dialog {
+    border-radius: 12px;
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    max-width: 32rem;
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .week-title {
+    margin-right: auto;
+    width: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .app-menu a {
+  .app-menu a,
+  .shift-block {
     transition: none;
+  }
+
+  .placeholder-glow .placeholder {
+    animation: none;
   }
 }

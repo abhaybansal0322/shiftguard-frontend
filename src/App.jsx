@@ -4,7 +4,9 @@ import { clearToken, getProfile, hasToken, login, onSessionExpired } from './api
 import Layout from './components/Layout.jsx'
 import MessageCard from './components/MessageCard.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MyShiftsPage from './pages/MyShiftsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import TeamShiftsPage from './pages/TeamShiftsPage.jsx'
 import { ALL_PATHS, ROLES } from './roles.js'
 
 export default function App() {
@@ -94,6 +96,8 @@ export default function App() {
         </MessageCard>
       )
     }
+    if (path === '/my-shifts') return <MyShiftsPage />
+    if (path === '/team-shifts') return <TeamShiftsPage />
     if (path === '/profile') return <ProfilePage profile={profile} />
     return (
       <MessageCard title={item.label} heading="Coming soon" icon={item.icon}>
