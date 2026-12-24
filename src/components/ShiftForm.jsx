@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createShift, deleteShift, updateShift } from '../api/client.js'
-import { addDays, dateOf, formatLength, isDate, minutesBetween, shiftTimes, shortDate, timeOf, weekdayName } from '../dates.js'
+import { addDays, dateOf, dayText, formatLength, isDate, minutesBetween, shiftTimes, timeOf } from '../dates.js'
+import AlertBadges from './AlertBadges.jsx'
+import Dialog from './Dialog.jsx'
 import FieldError from './FieldError.jsx'
 
 // In the order they appear. The names match the fields in the API's errors.
@@ -22,7 +24,8 @@ function findMistakes({ employeeId, startDate, startTime, endDate, endTime }) {
 }
 
 /**
- * Adds a shift, or edits and deletes the given one. onDone gets 'saved' with the new shift, 'deleted' or 'gone'.
+ * Adds a shift, or edits and deletes the given one. onDone gets 'saved' with the new shift, 'deleted', 'gone', or
+ * 'locked' when the employee logged hours in the meantime.
  * onClose runs whenever the dialog closes, whatever the reason.
  */
 export default function ShiftForm({ shift, team, employeeId, date, onDone, onClose }) {
@@ -44,10 +47,6 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
   const [busy, setBusy] = useState(false)
   // null until Delete is pressed, then true, then false after "Keep shift"
   const [askingToDelete, setAskingToDelete] = useState(null)
-
-  useEffect(() => {
-    if (!dialog.current.open) dialog.current.showModal()
-  }, [])
 
   // The browser gives the focus back only when the dialog is closed, not when it is removed from the page
   function finish(result, savedShift) {
@@ -94,6 +93,7 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
     } catch (e) {
       setBusy(false)
       if (shift && e.status === 404) finish('gone')
+      else if (shift && e.status === 409) finish('locked')
       else if (FIELDS.some((name) => e.fields?.[name])) showMistakes(form, e.fields)
       else setError(e)
     }
@@ -109,6 +109,7 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
     } catch (e) {
       setBusy(false)
       if (e.status === 404) finish('gone')
+      else if (e.status === 409) finish('locked')
       else setError(e)
     }
   }
@@ -145,14 +146,15 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
   const spinner = busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
   const minutes = minutesBetween(values.startDate, values.startTime, values.endDate, values.endTime)
 
+  let title = shift ? 'Edit shift' : 'Add shift'
+  if (askingToDelete) {
+    title = `Delete ${shift.employeeName.split(' ')[0]}’s shift on ${dayText(dateOf(shift.startTime))}, ${shiftTimes(shift)}?`
+  }
+
   return (
-    <dialog className="shift-dialog" ref={dialog} onClose={onClose} aria-labelledby="shift-dialog-title">
+    <Dialog ref={dialog} title={title} small={askingToDelete} onClose={onClose}>
       {askingToDelete ? (
         <>
-          <h2 className="h4 mb-4" id="shift-dialog-title">
-            Delete {shift.employeeName.split(' ')[0]}’s shift on {weekdayName(dateOf(shift.startTime))}{' '}
-            {shortDate(dateOf(shift.startTime))}, {shiftTimes(shift)}?
-          </h2>
           {errorMessage}
           <div className="dialog-buttons">
             {/* The safe choice gets the focus */}
@@ -167,9 +169,11 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
         </>
       ) : (
         <form onSubmit={save} noValidate>
-          <h2 className="h4 mb-4" id="shift-dialog-title">
-            {shift ? 'Edit shift' : 'Add shift'}
-          </h2>
+          {shift?.alerts.length > 0 && (
+            <div className="mb-4">
+              <AlertBadges alerts={shift.alerts} showMessages />
+            </div>
+          )}
           {errorMessage}
           <div className="shift-fields">
             {shift ? (
@@ -210,6 +214,14 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
             {minutes > 0 && `Length: ${formatLength(minutes)}`}
           </p>
           <div className="dialog-buttons">
+            {/* Not disabled while saving, because that would drop the keyboard focus */}
+            <button type="submit" className="btn btn-primary" aria-disabled={busy}>
+              {spinner}
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => dialog.current.close()}>
+              Cancel
+            </button>
             {shift && (
               <button
                 type="button"
@@ -227,17 +239,9 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
                 Delete
               </button>
             )}
-            <button type="button" className="btn btn-quiet ms-auto" onClick={() => dialog.current.close()}>
-              Cancel
-            </button>
-            {/* Not disabled while saving, because that would drop the keyboard focus */}
-            <button type="submit" className="btn btn-primary" aria-disabled={busy}>
-              {spinner}
-              {busy ? 'Saving…' : 'Save'}
-            </button>
           </div>
         </form>
       )}
-    </dialog>
+    </Dialog>
   )
 }

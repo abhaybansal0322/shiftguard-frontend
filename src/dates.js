@@ -7,10 +7,24 @@ function toMs(date, time = '00:00') {
   return Date.parse(`${date}T${time}Z`)
 }
 
-/** Today where ShiftGuard is used, which can differ from today on this device. */
+/** The clock time of an instant in a time zone, in the same form as the API's times. */
+export function localTime(instant, timeZone) {
+  // Swedish times are written as YYYY-MM-DD HH:mm:ss
+  return instant.toLocaleString('sv-SE', { timeZone }).slice(0, 16).replace(' ', 'T')
+}
+
+/** Now where ShiftGuard is used, which can differ from the time on this device. */
+export function getNow() {
+  return localTime(new Date(), import.meta.env.APP_TIME_ZONE)
+}
+
 export function getToday() {
-  // Swedish dates are written as YYYY-MM-DD
-  return new Date().toLocaleDateString('sv-SE', { timeZone: import.meta.env.APP_TIME_ZONE })
+  return dateOf(getNow())
+}
+
+/** Whether hours can be logged. The backend checks it again. */
+export function hasEnded(shift, now = getNow()) {
+  return shift.endTime <= now
 }
 
 export function addDays(date, days) {
@@ -49,13 +63,29 @@ export function shortDate(date) {
   return format(date, { day: 'numeric', month: 'short' })
 }
 
+/** Such as Fri 25 Dec */
+export function dayText(date) {
+  return `${weekdayName(date)} ${shortDate(date)}`
+}
+
+/** Such as Today, Tomorrow or Sat 26 Dec */
+export function relativeDay(date, today = getToday()) {
+  if (date === today) return 'Today'
+  return date === addDays(today, 1) ? 'Tomorrow' : dayText(date)
+}
+
+/** Such as 24 December 2026 */
+export function longDate(date) {
+  return format(date, { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 /** Such as 21 to 27 December 2026. Repeats the month and year only when they change. */
 export function weekTitle(monday) {
   const sunday = addDays(monday, 6)
   const start = { day: 'numeric' }
   if (monday.slice(0, 7) !== sunday.slice(0, 7)) start.month = 'long'
   if (monday.slice(0, 4) !== sunday.slice(0, 4)) start.year = 'numeric'
-  return `${format(monday, start)} to ${format(sunday, { day: 'numeric', month: 'long', year: 'numeric' })}`
+  return `${format(monday, start)} to ${longDate(sunday)}`
 }
 
 export function dateOf(localTime) {
@@ -80,10 +110,4 @@ export function formatLength(minutes) {
   if (hours || !rest) parts.push(hours === 1 ? '1 hour' : `${hours} hours`)
   if (rest) parts.push(rest === 1 ? '1 minute' : `${rest} minutes`)
   return parts.join(' ')
-}
-
-/** The planned hours of these shifts together, such as 24 hours planned */
-export function plannedLength(shifts) {
-  const minutes = shifts.reduce((total, shift) => total + Math.round(shift.plannedHours * 60), 0)
-  return `${formatLength(minutes)} planned`
 }

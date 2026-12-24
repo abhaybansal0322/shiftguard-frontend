@@ -14,6 +14,7 @@
 
   --sg-overtime-text: #7A4B00;
   --sg-overtime-bg: #FFF3D6;
+  --sg-overtime-bar: color-mix(in srgb, var(--sg-overtime-text) 50%, orange); /* the hours bar above the limit */
 
   /* Short rest and overlap share these colours */
   --sg-rest-text: #9B1C1C;
@@ -151,6 +152,44 @@ body {
 .notice-success {
   background: var(--sg-normal-bg);
   color: var(--sg-normal-text);
+}
+
+.notice-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+/* Alert badges */
+.alert-badges {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.alert-line {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.alert-badge {
+  border-radius: 6px;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 600;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  white-space: nowrap;
+}
+
+.alert-rest {
+  background: var(--sg-rest-bg);
+  color: var(--sg-rest-text);
+}
+
+.alert-overtime {
+  background: var(--sg-overtime-bg);
+  color: var(--sg-overtime-text);
 }
 
 .full-page {
@@ -706,6 +745,80 @@ body {
   margin: 0;
 }
 
+.shift-hours {
+  align-items: center;
+  color: var(--sg-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.shift-hours .btn {
+  font-size: 0.875rem;
+}
+
+.hours-saved {
+  color: var(--sg-normal-text);
+  font-weight: 600;
+  margin: 0;
+}
+
+.shift-hours + .hours-saved + .alert-badges {
+  margin-top: 0.5rem;
+}
+
+/* The card above the week in My shifts */
+.my-week {
+  display: grid;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  max-width: 48rem;
+  padding: 1.25rem 1rem;
+}
+
+.my-week-heading {
+  color: var(--sg-text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  margin: 0 0 0.25rem;
+}
+
+.my-week-day {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.my-week-time {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.hours-bar {
+  background: var(--sg-primary-tint);
+  border-radius: 6px;
+  height: 0.75rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+}
+
+.hours-bar > div {
+  background: var(--sg-primary);
+  height: 100%;
+}
+
+.hours-bar.is-over > div {
+  background: var(--sg-overtime-bar);
+}
+
+.hours-over {
+  color: var(--sg-overtime-text);
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+}
+
 .shift-placeholder {
   border-radius: 8px;
   height: 2.75rem;
@@ -731,9 +844,56 @@ body {
   border-color: var(--sg-primary);
 }
 
-.shift-block-name {
+.shift-block-name,
+.shift-block-logged {
   display: block;
   font-weight: 400;
+}
+
+.shift-block .alert-badges {
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+
+/* The block already has the colour, and the columns are narrow */
+.shift-block .alert-badge {
+  font-size: inherit;
+  gap: 0.25rem;
+  padding: 0;
+}
+
+/* A shift with alerts takes their colour. With both, red comes last and wins. */
+.shift-block:has(.alert-overtime) {
+  background: var(--sg-overtime-bg);
+  border-color: color-mix(in srgb, var(--sg-overtime-text) 30%, white);
+  color: var(--sg-overtime-text);
+}
+
+.shift-block:has(.alert-rest) {
+  background: var(--sg-rest-bg);
+  border-color: color-mix(in srgb, var(--sg-rest-text) 30%, white);
+  color: var(--sg-rest-text);
+}
+
+.shift-block:has(.alert-badge):hover {
+  border-color: currentColor;
+}
+
+/* Hours for each person, above the days on phones and tablets */
+.team-hours {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  max-width: 48rem;
+  padding: 0;
+}
+
+.team-hours li {
+  border-bottom: 1px solid var(--sg-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
 }
 
 .team-grid {
@@ -770,6 +930,11 @@ body {
   padding: 0.5rem;
 }
 
+.team-grid .alert-badge {
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
 .team-grid .shift-block + .shift-block {
   margin-top: 0.375rem;
 }
@@ -786,7 +951,23 @@ body {
   font-weight: 400;
 }
 
-/* Add and edit form. It fills the screen on phones. */
+/* Alert limits */
+.limits-card {
+  max-width: 32rem;
+  padding: 1.5rem;
+}
+
+.limits-input {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.limits-input .form-control {
+  width: 8rem;
+}
+
+/* The forms and other pop-ups. A form fills the screen on phones. */
 .shift-dialog {
   background: var(--sg-card-bg);
   border: 0;
@@ -800,6 +981,13 @@ body {
 
 .shift-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
+}
+
+.shift-dialog-small {
+  border-radius: 12px;
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  width: calc(100vw - 2rem);
 }
 
 /* The page behind must not scroll */
@@ -830,6 +1018,11 @@ body:has(.shift-dialog[open]) {
   gap: 0.75rem;
 }
 
+/* Away from Save and Cancel: at the other end, or further down on phones */
+.dialog-buttons .btn-delete {
+  margin-left: auto;
+}
+
 @media (max-width: 767.98px) {
   .week-buttons,
   .week-filter {
@@ -840,9 +1033,24 @@ body:has(.shift-dialog[open]) {
     flex: 1;
     padding-inline: 0.25rem;
   }
+
+  .dialog-buttons .btn-primary,
+  .dialog-buttons .btn-primary + .btn-quiet,
+  .dialog-buttons .btn-delete {
+    width: 100%;
+  }
+
+  .dialog-buttons .btn-delete {
+    margin-top: 1.5rem;
+  }
 }
 
 @media (min-width: 768px) {
+  .my-week {
+    grid-template-columns: 1fr 1fr;
+    padding: 1.5rem;
+  }
+
   .shift-dialog {
     border-radius: 12px;
     height: fit-content;

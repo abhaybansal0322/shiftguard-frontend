@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { formatLength, isDate, minutesBetween, mondayOf, plannedLength, shiftTimes, weekTitle } from './dates.js'
+import {
+  formatLength,
+  hasEnded,
+  isDate,
+  localTime,
+  longDate,
+  minutesBetween,
+  mondayOf,
+  relativeDay,
+  shiftTimes,
+  weekTitle,
+} from './dates.js'
 
 test('weeks start on Monday', () => {
   assert.equal(mondayOf('2026-12-21'), '2026-12-21')
@@ -29,6 +40,26 @@ test('lengths read as hours and minutes', () => {
   assert.equal(formatLength(60), '1 hour')
   assert.equal(formatLength(45), '45 minutes')
   assert.equal(formatLength(0), '0 hours')
-  assert.equal(plannedLength([{ plannedHours: 8 }, { plannedHours: 7 + 1 / 3 }]), '15 hours 20 minutes planned')
   assert.ok(Number.isNaN(minutesBetween('2026-12-22', '', '2026-12-22', '06:00')))
+})
+
+test('the time comes from the time zone of the app', () => {
+  const lateEvening = new Date('2026-12-24T19:00:00Z')
+  assert.equal(localTime(lateEvening, 'Asia/Kolkata'), '2026-12-25T00:30')
+  assert.equal(localTime(lateEvening, 'Europe/London'), '2026-12-24T19:00')
+  assert.equal(localTime(new Date('2026-07-01T12:00:00Z'), 'Europe/London'), '2026-07-01T13:00')
+})
+
+test('a shift has ended from the minute it ends', () => {
+  const shift = { endTime: '2026-12-24T15:00' }
+  assert.ok(!hasEnded(shift, '2026-12-24T14:59'))
+  assert.ok(hasEnded(shift, '2026-12-24T15:00'))
+  assert.ok(hasEnded(shift, '2027-01-01T06:00'))
+})
+
+test('near days are named', () => {
+  assert.equal(relativeDay('2026-12-31', '2026-12-31'), 'Today')
+  assert.equal(relativeDay('2027-01-01', '2026-12-31'), 'Tomorrow')
+  assert.equal(relativeDay('2027-01-02', '2026-12-31'), 'Sat 2 Jan')
+  assert.equal(longDate('2026-12-24'), '24 December 2026')
 })

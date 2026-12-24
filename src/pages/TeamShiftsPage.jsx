@@ -5,11 +5,14 @@ import DayLabel from '../components/DayLabel.jsx'
 import EmptyCard from '../components/EmptyCard.jsx'
 import Initials from '../components/Initials.jsx'
 import LoadError from '../components/LoadError.jsx'
+import LockedShift from '../components/LockedShift.jsx'
 import Placeholder from '../components/Placeholder.jsx'
 import ShiftBlock from '../components/ShiftBlock.jsx'
 import ShiftForm from '../components/ShiftForm.jsx'
 import WeekNav from '../components/WeekNav.jsx'
-import { addDays, dateOf, daysOfWeek, getToday, mondayOf, plannedLength } from '../dates.js'
+import { addDays, dateOf, daysOfWeek, getToday, mondayOf } from '../dates.js'
+import { totalHours } from '../hours.js'
+import { datesToCheck, describeAlerts } from '../savedMessage.js'
 import useLoad from '../useLoad.js'
 import useWeek from '../useWeek.js'
 
@@ -18,7 +21,14 @@ const loadWeek = (monday) => getShifts(monday, addDays(monday, 6))
 const MESSAGES = {
   saved: { text: 'Shift saved.', look: 'notice-success', icon: 'bi-check-circle' },
   deleted: { text: 'Shift deleted.', look: 'notice-success', icon: 'bi-check-circle' },
+  locked: { text: 'Hours are already logged for that shift, so nothing was changed.', look: '', icon: 'bi-lock' },
   gone: { text: 'That shift had already been deleted, so nothing was changed.', look: '', icon: 'bi-info-circle' },
+}
+
+async function checkAlerts({ employeeId, employeeName, startTime }) {
+  const shifts = await getShifts(...datesToCheck(startTime), employeeId)
+  const { text, lines } = describeAlerts(employeeName, shifts)
+  return lines.length > 0 ? { text, lines, look: '', icon: 'bi-info-circle' } : { ...MESSAGES.saved, text }
 }
 
 export default function TeamShiftsPage() {
@@ -26,7 +36,7 @@ export default function TeamShiftsPage() {
   const team = useLoad(getTeam, 'team')
   const week = useLoad(loadWeek, monday)
   const [personId, setPersonId] = useState('')
-  // null, or { shift } to edit one, or {} to add one
+  // null, or { shift } to open one, or {} to add one
   const [form, setForm] = useState(null)
   const [message, setMessage] = useState(null)
   const addButton = useRef(null)
@@ -36,6 +46,7 @@ export default function TeamShiftsPage() {
   const error = team.error ?? week.error
   const people = team.data?.filter((person) => !personId || person.id === Number(personId))
   const shifts = week.data?.filter((shift) => !personId || shift.employeeId === Number(personId))
+  const isLocked = form?.shift && form.shift.actualHours !== null
   const on = (date) => (shift) => dateOf(shift.startTime) === date
 
   function openForm(shift) {
@@ -44,12 +55,18 @@ export default function TeamShiftsPage() {
   }
 
   function showResult(result, savedShift) {
-    setMessage(MESSAGES[result])
+    // A new object each time, so that a late check can tell whether its own message is still on screen
+    const first = { ...MESSAGES[result] }
+    setMessage(first)
     // The shift that was opened may have moved or gone, so the focus goes to a button that is always there
     addButton.current?.focus()
     if (savedShift) {
       if (personId && savedShift.employeeId !== Number(personId)) setPersonId('')
       goToWeekOf(dateOf(savedShift.startTime))
+      checkAlerts(savedShift).then(
+        (checked) => setMessage((current) => (current === first ? checked : current)),
+        () => {}, // Keep "Shift saved." and say nothing about alerts
+      )
     }
     week.reload()
   }
@@ -102,7 +119,7 @@ export default function TeamShiftsPage() {
                           <div>
                             <span className="d-block">{name}</span>
                             <span className="team-detail">{jobRole}</span>
-                            <span className="team-detail">{own ? plannedLength(own) : 'Loading…'}</span>
+                            <span className="team-detail">{own ? `Hours this week: ${totalHours(own)}` : 'Loading…'}</span>
                           </div>
                         </div>
                       ) : (
@@ -128,6 +145,16 @@ export default function TeamShiftsPage() {
 
         {/* Phones and tablets: a list by day */}
         <div className="d-xl-none">
+          {people && shifts && (
+            <ul className="team-hours">
+              {people.map(({ id, name }) => (
+                <li key={id}>
+                  <span>{name}</span>
+                  <span>Hours this week: {totalHours(shifts.filter((shift) => shift.employeeId === id))}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <DayCards
             monday={monday}
             shifts={shifts}
@@ -160,10 +187,20 @@ export default function TeamShiftsPage() {
       {/* Always on the page, so that screen readers notice when the text changes */}
       <div role="status">
         {message && (
-          <p className={`notice ${message.look}`}>
+          <div className={`notice ${message.look}`}>
             <i className={`bi ${message.icon}`} aria-hidden="true" />
-            {message.text}
-          </p>
+            <div>
+              {message.text}
+              {message.lines && (
+                <ul className="notice-list">
+                  {/* Two lines can have the same text, so the position is the key */}
+                  {message.lines.map((line, index) => (
+                    <li key={index}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         )}
       </div>
 
@@ -196,7 +233,8 @@ export default function TeamShiftsPage() {
 
       {content}
 
-      {form && (
+      {isLocked && <LockedShift shift={form.shift} onClose={() => setForm(null)} />}
+      {form && !isLocked && (
         <ShiftForm
           shift={form.shift}
           team={team.data}

@@ -71,9 +71,14 @@ export function getTeam() {
   return request('/team')
 }
 
-/** Own shifts for an employee, team shifts for a manager. Both dates are included. */
-export function getShifts(from, to) {
-  return request(`/shifts?from=${from}&to=${to}`)
+/** Own shifts for an employee, team shifts for a manager. Both dates are included. A manager can ask for one person. */
+export function getShifts(from, to, employeeId) {
+  return request(`/shifts?from=${from}&to=${to}${employeeId ? `&employeeId=${employeeId}` : ''}`)
+}
+
+/** The next shift, the rest before it and the hours this week, for an employee. */
+export function getMyWeek() {
+  return request('/my-week')
 }
 
 export function createShift(shift) {
@@ -86,4 +91,16 @@ export function updateShift(id, times) {
 
 export function deleteShift(id) {
   return request(`/shifts/${id}`, { method: 'DELETE' })
+}
+
+export function logHours(id, actualHours) {
+  return request(`/shifts/${id}/actual-hours`, { method: 'PATCH', body: { actualHours } })
+}
+
+export function getAlertLimits() {
+  return request('/alert-limits')
+}
+
+export function changeAlertLimits(limits) {
+  return request('/alert-limits', { method: 'PUT', body: limits })
 }
