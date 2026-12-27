@@ -5,7 +5,7 @@ import AskForSupport from '../components/AskForSupport.jsx'
 import BusyButton from '../components/BusyButton.jsx'
 import FieldError from '../components/FieldError.jsx'
 import PhoneText from '../components/PhoneText.jsx'
-import { SUGGESTED_QUESTIONS } from '../guidance.js'
+import { EMERGENCY, SUGGESTED_QUESTIONS } from '../guidance.js'
 import { lengthHint } from '../support.js'
 import useSupportDrafts from '../useSupportDrafts.js'
 
@@ -24,7 +24,10 @@ function Answer({ answer, onAsk }) {
         {isEmergency && <i className="bi bi-exclamation-triangle-fill me-2" aria-hidden="true" />}
         {title}
       </h2>
-      {isEmergency && (
+      {type === 'GENERAL' && (
+        <p className="fw-semibold mb-0">If you or someone else may be in danger, get help now.</p>
+      )}
+      {contacts.length > 0 && (
         <div className="call-buttons">
           {contacts.map(({ name, phone }) => (
             <a key={phone} href={`tel:${phone}`} className="btn btn-danger btn-lg">
@@ -51,6 +54,11 @@ function Answer({ answer, onAsk }) {
           Ask for support
         </button>
       )}
+      {type === 'TOPIC' && (
+        <p className="small mt-3 mb-0">
+          <PhoneText text="Is someone in danger? Call 112. For mental health support, call Tele MANAS on 14416." />
+        </p>
+      )}
     </section>
   )
 }
@@ -64,19 +72,24 @@ export default function GuidancePage({ profile }) {
   // The last error that is not about the question
   const [error, setError] = useState(null)
   const box = useRef(null)
+  const lastAsk = useRef(0)
   const support = useSupportDrafts()
   const isEmergency = answer?.type === 'EMERGENCY'
 
   async function ask(text) {
     if (busy) return
+    const thisAsk = ++lastAsk.current
     setQuestion(text)
     setAnswer(null)
     setMistake(null)
     setError(null)
     setBusy(true)
     try {
-      setAnswer(await askGuidance(text.trim()))
+      const reply = await askGuidance(text.trim())
+      if (thisAsk !== lastAsk.current) return
+      setAnswer(reply)
     } catch (e) {
+      if (thisAsk !== lastAsk.current) return
       // The backend checks the question, so the rules are not repeated here
       if (e.fields?.question) setMistake(e.fields.question)
       else setError(e.message)
@@ -85,10 +98,27 @@ export default function GuidancePage({ profile }) {
     setBusy(false)
   }
 
+  /** Never waits for the backend, and a reply that is still on its way must not replace the card. */
+  function helpNow() {
+    lastAsk.current++
+    setBusy(false)
+    setMistake(null)
+    setError(null)
+    // A copy, so that a second press moves the focus to the card again
+    setAnswer({ ...EMERGENCY })
+  }
+
   return (
     <>
       <title>Guidance · ShiftGuard</title>
-      <h1 className="h3 mb-4">Guidance</h1>
+      <h1 className="h3 mb-3">Guidance</h1>
+      <button type="button" className="btn btn-danger btn-lg help-now" onClick={helpNow}>
+        <i className="bi bi-exclamation-triangle-fill me-2" aria-hidden="true" />
+        I need help now
+        <span className="d-block fs-6 fw-normal" lang="hi">
+          मुझे अभी मदद चाहिए
+        </span>
+      </button>
       {isEmergency && <Answer answer={answer} />}
       <div className="guidance">
         <p className="notice">

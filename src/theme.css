@@ -75,7 +75,7 @@ body {
   --bs-btn-active-border-color: var(--sg-primary);
 }
 
-/* Only for the button that confirms a delete and the emergency call buttons */
+/* Only for the button that confirms a delete and the emergency buttons in Guidance */
 .btn-danger {
   font-weight: 600;
   --bs-btn-bg: var(--sg-error-text);
@@ -1202,6 +1202,11 @@ body {
   --bs-card-bg: var(--sg-error-bg);
   --bs-card-border-color: var(--sg-error-text);
   color: var(--sg-error-text);
+}
+
+.help-now {
+  display: block;
+  margin-bottom: 1.5rem;
 }
 
 .call-buttons {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { SUGGESTED_QUESTIONS, splitAtPhones } from './guidance.js'
+import { EMERGENCY, SUGGESTED_QUESTIONS, splitAtPhones } from './guidance.js'
 
 test('only the last suggested question depends on the role', () => {
   const { EMPLOYEE, MANAGER } = SUGGESTED_QUESTIONS
@@ -13,4 +14,14 @@ test('only the last suggested question depends on the role', () => {
 test('every second part of a text is an emergency number', () => {
   assert.deepEqual(splitAtPhones('Call 112. Or call 14416.'), ['Call ', '112', '. Or call ', '14416', '.'])
   assert.deepEqual(splitAtPhones('Room 1120 has no number'), ['Room 1120 has no number'])
+})
+
+test('the emergency card has the same words as the backend', () => {
+  const file = new URL('../../backend/src/main/java/com/bupa/shiftguard/service/GuidanceService.java', import.meta.url)
+  const [, java] = readFileSync(file, 'utf8').match(/EMERGENCY = new GuidanceResponse\((.*?)\);\n/s)
+  const { title, tips, nextStep, contacts } = EMERGENCY
+  assert.deepEqual(
+    [...java.matchAll(/"(.*?)"/g)].map(([, text]) => text),
+    [title, ...tips, nextStep, ...contacts.flatMap(({ name, phone }) => [name, phone])],
+  )
 })

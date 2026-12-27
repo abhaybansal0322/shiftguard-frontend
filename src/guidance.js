@@ -12,6 +12,25 @@ export const SUGGESTED_QUESTIONS = {
   MANAGER: [...FOR_EVERYONE, 'How can I support a tired team member?'],
 }
 
+/**
+ * What the backend answers to a message about danger. This copy shows without calling the backend, so it also works
+ * when the backend is down. A test checks that both are the same.
+ */
+export const EMERGENCY = {
+  type: 'EMERGENCY',
+  title: 'Please get help now',
+  tips: [
+    'If you or someone else is in danger right now, call 112 or go to the nearest emergency department.',
+    'If you are thinking about suicide or hurting yourself, you can also call Tele MANAS on 14416. It is free and open day and night.',
+    'If you can, stay with someone you trust, or ask a colleague to stay with you.',
+  ],
+  nextStep: 'Please do not wait for a reply in this app.',
+  contacts: [
+    { name: 'Emergency services', phone: '112' },
+    { name: 'Tele MANAS', phone: '14416' },
+  ],
+}
+
 /** Splits a text around the emergency numbers. Every second part is a number. */
 export function splitAtPhones(text) {
   return text.split(/\b(112|14416)\b/)
