@@ -191,7 +191,16 @@ export default function GuidancePage({ profile }) {
             </p>
           )}
           <div className="dialog-buttons mt-3">
-            <BusyButton ref={askButton} type="submit" busy={busy} busyText="Asking…">
+            <BusyButton
+              ref={askButton}
+              type="submit"
+              busy={busy}
+              busyText="Asking…"
+              onKeyDown={(event) => {
+                // Enter held down on a suggested question repeats here, after the focus has moved
+                if (event.key === 'Enter' && event.repeat) event.preventDefault()
+              }}
+            >
               Ask
             </BusyButton>
           </div>
