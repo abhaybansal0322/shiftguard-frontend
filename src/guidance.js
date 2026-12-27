@@ -6,7 +6,10 @@ const FOR_EVERYONE = [
   'I feel stressed',
 ]
 
-/** The backend has a topic for each of these. The admin has no Guidance page. */
+/**
+ * The shiftguard-guidance repo has a topic for each of these, and tests them in tests/test_provider.py. Change both
+ * repos. The admin has no Guidance page.
+ */
 export const SUGGESTED_QUESTIONS = {
   EMPLOYEE: [...FOR_EVERYONE, 'How do I talk to my line manager?'],
   MANAGER: [...FOR_EVERYONE, 'How can I support a tired team member?'],
@@ -14,7 +17,8 @@ export const SUGGESTED_QUESTIONS = {
 
 /**
  * What the backend answers to a message about danger. This copy shows without calling the backend, so it also works
- * when the backend is down. A test checks that both are the same.
+ * when the backend is down. The original is in the shiftguard-backend repo, in GuidanceService.java. Change both repos,
+ * and the exact text in their tests: guidance.test.js here and GuidanceApiTest.java there.
  */
 export const EMERGENCY = {
   type: 'EMERGENCY',

@@ -1,0 +1,26 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Packages and build
+node_modules/
+dist/
+
+# Editors and system
+.DS_Store
+.idea/
+*.iml
+.vscode/
+~$*
+
+# Word files and PDFs stay out of Git
+*.docx
+*.pdf
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Screenshots from manual checks
+screenshots/

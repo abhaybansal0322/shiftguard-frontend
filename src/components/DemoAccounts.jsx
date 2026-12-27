@@ -1,4 +1,5 @@
-// Public on purpose: the README lists it, and it opens only made-up accounts
+// Public on purpose: it opens only made-up accounts. They come from DemoData.java in the shiftguard-backend repo.
+// Change both repos.
 const DEMO_PASSWORD = 'shiftguard-demo'
 
 const ACCOUNTS = [

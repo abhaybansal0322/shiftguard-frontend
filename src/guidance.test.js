@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { EMERGENCY, SUGGESTED_QUESTIONS, splitAtPhones } from './guidance.js'
 
@@ -16,12 +15,20 @@ test('every second part of a text is an emergency number', () => {
   assert.deepEqual(splitAtPhones('Room 1120 has no number'), ['Room 1120 has no number'])
 })
 
-test('the emergency card has the same words as the backend', () => {
-  const file = new URL('../../backend/src/main/java/com/bupa/shiftguard/service/GuidanceService.java', import.meta.url)
-  const [, java] = readFileSync(file, 'utf8').match(/EMERGENCY = new GuidanceResponse\((.*?)\);\n/s)
-  const { title, tips, nextStep, contacts } = EMERGENCY
-  assert.deepEqual(
-    [...java.matchAll(/"(.*?)"/g)].map(([, text]) => text),
-    [title, ...tips, nextStep, ...contacts.flatMap(({ name, phone }) => [name, phone])],
-  )
+// The approved text. GuidanceApiTest.java in the shiftguard-backend repo has the same check. Change both repos.
+test('the emergency card has the exact approved words', () => {
+  assert.deepEqual(EMERGENCY, {
+    type: 'EMERGENCY',
+    title: 'Please get help now',
+    tips: [
+      'If you or someone else is in danger right now, call 112 or go to the nearest emergency department.',
+      'If you are thinking about suicide or hurting yourself, you can also call Tele MANAS on 14416. It is free and open day and night.',
+      'If you can, stay with someone you trust, or ask a colleague to stay with you.',
+    ],
+    nextStep: 'Please do not wait for a reply in this app.',
+    contacts: [
+      { name: 'Emergency services', phone: '112' },
+      { name: 'Tele MANAS', phone: '14416' },
+    ],
+  })
 })
