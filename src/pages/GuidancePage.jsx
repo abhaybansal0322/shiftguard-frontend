@@ -72,20 +72,30 @@ export default function GuidancePage({ profile }) {
   // The last error that is not about the question
   const [error, setError] = useState(null)
   const box = useRef(null)
+  const askButton = useRef(null)
   const lastAsk = useRef(0)
   const support = useSupportDrafts()
   const isEmergency = answer?.type === 'EMERGENCY'
 
-  async function ask(text) {
+  function changeQuestion(text) {
+    // Otherwise the text on screen could differ from the text that was sent
+    if (busy) return
+    setQuestion(text)
+    setMistake(null)
+    setError(null)
+    // An old answer must not stay next to a new question. Only Ask replaces the emergency card.
+    if (!isEmergency) setAnswer(null)
+  }
+
+  async function ask() {
     if (busy) return
     const thisAsk = ++lastAsk.current
-    setQuestion(text)
     setAnswer(null)
     setMistake(null)
     setError(null)
     setBusy(true)
     try {
-      const reply = await askGuidance(text.trim())
+      const reply = await askGuidance(question.trim())
       if (thisAsk !== lastAsk.current) return
       setAnswer(reply)
     } catch (e) {
@@ -130,7 +140,16 @@ export default function GuidancePage({ profile }) {
         <ul className="suggested-questions">
           {SUGGESTED_QUESTIONS[profile.role].map((suggestion) => (
             <li key={suggestion}>
-              <button type="button" className="btn btn-quiet" onClick={() => ask(suggestion)}>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={() => {
+                  if (busy) return
+                  changeQuestion(suggestion)
+                  // Brings Ask on screen on a phone, and Enter then sends the question
+                  askButton.current.focus()
+                }}
+              >
                 {suggestion}
               </button>
             </li>
@@ -140,7 +159,7 @@ export default function GuidancePage({ profile }) {
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
-            ask(question)
+            ask()
           }}
         >
           <label className="form-label" htmlFor="question">
@@ -154,10 +173,7 @@ export default function GuidancePage({ profile }) {
             className="form-control"
             autoComplete="off"
             value={question}
-            onChange={(event) => {
-              // Otherwise the text on screen could differ from the text that was sent
-              if (!busy) setQuestion(event.target.value)
-            }}
+            onChange={(event) => changeQuestion(event.target.value)}
             aria-invalid={Boolean(mistake)}
             aria-describedby={`question-hint question-length${mistake ? ' question-error' : ''}`}
           />
@@ -175,7 +191,16 @@ export default function GuidancePage({ profile }) {
             </p>
           )}
           <div className="dialog-buttons mt-3">
-            <BusyButton type="submit" busy={busy} busyText="Asking…">
+            <BusyButton
+              ref={askButton}
+              type="submit"
+              busy={busy}
+              busyText="Asking…"
+              onKeyDown={(event) => {
+                // Enter held down on a suggested question repeats here, after the focus has moved
+                if (event.key === 'Enter' && event.repeat) event.preventDefault()
+              }}
+            >
               Ask
             </BusyButton>
           </div>
