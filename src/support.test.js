@@ -15,4 +15,5 @@ test('the length shows only near the end, without the spaces around the message'
   assert.equal(lengthHint('a'.repeat(999)), '1 character left')
   assert.equal(lengthHint(`  ${'a'.repeat(1000)}\n`), '0 characters left')
   assert.equal(lengthHint('a'.repeat(1001)), '1 character too many')
+  assert.equal(lengthHint('a'.repeat(501), 500), '1 character too many')
 })

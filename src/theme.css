@@ -75,7 +75,7 @@ body {
   --bs-btn-active-border-color: var(--sg-primary);
 }
 
-/* Only for the button that confirms a delete */
+/* Only for the button that confirms a delete and the emergency call buttons */
 .btn-danger {
   font-weight: 600;
   --bs-btn-bg: var(--sg-error-text);
@@ -161,6 +161,12 @@ body {
 .notice-list {
   margin: 0.25rem 0 0;
   padding-left: 1.25rem;
+}
+
+/* An emergency number inside a text */
+.phone-link {
+  color: inherit;
+  font-weight: 700;
 }
 
 /* Badges for alerts, support status and urgency */
@@ -1171,6 +1177,47 @@ body {
 .urgency-option .form-check-input:checked {
   background-color: var(--sg-primary);
   border-color: var(--sg-primary);
+}
+
+/* Guidance */
+.guidance,
+.guidance-card {
+  max-width: 48rem;
+}
+
+.guidance-card {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+}
+
+.guidance + .guidance-card {
+  margin-top: 1.5rem;
+}
+
+.guidance-card li {
+  margin-bottom: 0.5rem;
+}
+
+.guidance-emergency {
+  --bs-card-bg: var(--sg-error-bg);
+  --bs-card-border-color: var(--sg-error-text);
+  color: var(--sg-error-text);
+}
+
+.call-buttons {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  margin: 0.5rem 0 1.25rem;
+}
+
+.suggested-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
 }
 
 /* Stays in view, because the button that was used can be far down the page */

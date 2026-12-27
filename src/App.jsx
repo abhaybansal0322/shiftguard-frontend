@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx'
 import MessageCard from './components/MessageCard.jsx'
 import AlertLimitsPage from './pages/AlertLimitsPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import GuidancePage from './pages/GuidancePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MyShiftsPage from './pages/MyShiftsPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
@@ -97,8 +98,7 @@ export default function App() {
   )
 
   function pageFor(path) {
-    const item = menu.find((menuItem) => menuItem.path === path)
-    if (!item) {
+    if (!menu.some((item) => item.path === path)) {
       return (
         <MessageCard title="No access" heading="You do not have access to this page" icon="bi-lock">
           <p>It is for a different role. Your own pages are in the menu.</p>
@@ -111,12 +111,8 @@ export default function App() {
     if (path === '/team-shifts') return <TeamShiftsPage />
     if (path === '/alert-limits') return <AlertLimitsPage />
     if (path === '/support') return <SupportPage profile={profile} />
-    if (path === '/profile') return <ProfilePage profile={profile} />
-    return (
-      <MessageCard title={item.label} heading="Coming soon" icon={item.icon}>
-        <p className="mb-0">We are still building “{item.label}”. Please check back later.</p>
-      </MessageCard>
-    )
+    if (path === '/guidance') return <GuidancePage profile={profile} />
+    return <ProfilePage profile={profile} />
   }
 
   return (

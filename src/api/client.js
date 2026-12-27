@@ -119,6 +119,11 @@ export function changeSupportStatus(id, status) {
   return request(`/support-requests/${id}/status`, { method: 'PATCH', body: { status } })
 }
 
+/** The question goes in the body, never in the address, because it is private. */
+export function askGuidance(question) {
+  return request('/guidance', { method: 'POST', body: { question } })
+}
+
 export function getAlertLimits() {
   return request('/alert-limits')
 }

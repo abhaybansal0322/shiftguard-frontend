@@ -3,6 +3,7 @@ import { lengthHint } from '../support.js'
 import BusyButton from './BusyButton.jsx'
 import Dialog from './Dialog.jsx'
 import FieldError from './FieldError.jsx'
+import PhoneText from './PhoneText.jsx'
 
 const URGENCIES = [
   ['LOW', 'Low', 'There is no rush'],
@@ -62,7 +63,7 @@ export default function SupportForm({ draft, managerName, onChange, onSend, onCl
       >
         <p className="notice">
           <i className="bi bi-telephone" aria-hidden="true" />
-          If you or someone else is in danger right now, do not wait for a reply. Contact emergency services.
+          <PhoneText text="If you or someone else is in danger right now, do not wait for a reply. Call 112. For mental health support, call Tele MANAS on 14416." />
         </p>
         <div className="mb-4">
           <label className="form-label" htmlFor="message">
