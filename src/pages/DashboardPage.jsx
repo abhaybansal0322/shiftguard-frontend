@@ -28,13 +28,7 @@ function Totals({ team }) {
   ]
   return (
     <dl className="dashboard-totals">
-      {figures.map(([label, figure]) => (
-        <div key={label} className="card">
-          <dt>{label}</dt>
-          <dd className="dashboard-figure">{figure ?? <Placeholder />}</dd>
-        </div>
-      ))}
-      <div className="card">
+      <div className="card dashboard-alerts">
         <dt>Alerts this week</dt>
         <dd>
           {!alerts && <Placeholder />}
@@ -50,6 +44,12 @@ function Totals({ team }) {
           )}
         </dd>
       </div>
+      {figures.map(([label, figure]) => (
+        <div key={label} className="card">
+          <dt>{label}</dt>
+          <dd className="dashboard-figure">{figure ?? <Placeholder />}</dd>
+        </div>
+      ))}
     </dl>
   )
 }
@@ -58,7 +58,7 @@ function WeeklyHours({ weeks, thisWeek }) {
   const most = Math.max(...weeks.map((week) => week.totalHours))
   return (
     <section className="card dashboard-section">
-      <h2 className="h5">Team hours, last 6 weeks</h2>
+      <h2>Team hours, last 6 weeks</h2>
       <ol className="week-bars">
         {weeks.map(({ weekStart, totalHours }) => (
           <li key={weekStart}>
@@ -98,10 +98,8 @@ function EmployeeAlerts({ counts }) {
 
 function Employees({ employees, week }) {
   return (
-    <section>
-      <h2 className="h5" id="your-team">
-        Your team
-      </h2>
+    <section className="dashboard-people">
+      <h2 id="your-team">Your team</h2>
       {/* Wide screens */}
       <div className="card d-none d-lg-block">
         <table className="dashboard-team" aria-labelledby="your-team">
@@ -141,7 +139,7 @@ function Employees({ employees, week }) {
             <div>
               <EmployeeLink employee={employee} week={week} />
               <span className="team-detail">{employee.jobRole}</span>
-              <span className="d-block my-1">Hours this week: {roundHours(employee.hoursThisWeek)}</span>
+              <span className="d-block my-2">Hours this week: {roundHours(employee.hoursThisWeek)}</span>
               <EmployeeAlerts counts={employee.alertCounts} />
             </div>
           </li>
@@ -157,9 +155,9 @@ export default function DashboardPage() {
   return (
     <>
       <title>Dashboard · ShiftGuard</title>
-      <div className="page-heading">
+      <div className="page-heading dashboard-heading">
         <div>
-          <h1 className="h3 mb-1">Dashboard</h1>
+          <h1 className="mb-2">Dashboard</h1>
           <p className="week-title">{weekTitle(team?.weekStart ?? mondayOf(getToday()))}</p>
         </div>
         {team && (
@@ -185,8 +183,8 @@ export default function DashboardPage() {
       {!isEmpty && (team || !error) && <Totals team={team} />}
       {!isEmpty && team && (
         <>
-          <WeeklyHours weeks={team.weeks} thisWeek={team.weekStart} />
           <Employees employees={team.employees} week={team.weekStart} />
+          <WeeklyHours weeks={team.weeks} thisWeek={team.weekStart} />
         </>
       )}
     </>

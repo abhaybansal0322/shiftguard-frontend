@@ -98,7 +98,7 @@ export default function MyShiftsPage({ managerName }) {
   return (
     <div className="my-shifts">
       <title>My shifts · ShiftGuard</title>
-      <h1 className="h3 mb-4">My shifts</h1>
+      <h1 className="mb-4">My shifts</h1>
       <AskForSupport support={support} managerName={managerName}>
         You can follow it on your <Link to="/support">Support page</Link>.
       </AskForSupport>

@@ -9,7 +9,7 @@ export default function LockedShift({ shift, onClose }) {
   const dialog = useRef(null)
   return (
     <Dialog ref={dialog} title={shift.employeeName} small onClose={onClose}>
-      <p className="mb-1">
+      <p className="mb-2">
         {dayText(dateOf(shift.startTime))}, {shiftTimes(shift)}
       </p>
       <p>{shiftLength(shift)}</p>

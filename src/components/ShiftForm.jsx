@@ -156,7 +156,7 @@ export default function ShiftForm({ shift, team, employeeId, date, onDone, onClo
       {askingToDelete ? (
         <>
           {errorMessage}
-          <div className="dialog-buttons">
+          <div className="dialog-buttons is-question">
             {/* The safe choice gets the focus */}
             <button type="button" className="btn btn-quiet" autoFocus onClick={() => setAskingToDelete(false)}>
               Keep shift

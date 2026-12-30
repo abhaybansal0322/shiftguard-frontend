@@ -12,13 +12,13 @@ export default function ProfilePage({ profile }) {
   return (
     <>
       <title>My profile · ShiftGuard</title>
-      <h1 className="h3 mb-4">My profile</h1>
+      <h1 className="mb-4">My profile</h1>
       <section className="card profile-card">
         <div className="card-body p-4">
           <div className="d-flex align-items-center gap-3 mb-4">
             <Initials name={profile.name} />
             <div>
-              <h2 className="h4 mb-1">{profile.name}</h2>
+              <h2 className="mb-0">{profile.name}</h2>
               <p className="text-body-secondary mb-0">{ROLES[profile.role].label}</p>
             </div>
           </div>

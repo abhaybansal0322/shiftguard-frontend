@@ -33,7 +33,6 @@
   /* Mixed from the colours above */
   --sg-primary-dark: color-mix(in srgb, var(--sg-primary) 75%, black);
   --sg-primary-tint: color-mix(in srgb, var(--sg-primary) 10%, white);
-  --sg-primary-line: color-mix(in srgb, var(--sg-primary) 30%, white); /* edges of shift blocks */
   --sg-error-dark: color-mix(in srgb, var(--sg-error-text) 85%, black); /* hover on the red button */
 
   /* Font sizes: 14, 16, 20 and 32px. Icons use them too. */
@@ -110,7 +109,7 @@ body::before {
 }
 
 /* Bootstrap gives each heading its own size. We have two: page titles, and headings inside a page. */
-:is(h1, h2, h3, h4, h5, .h3) {
+:is(h1, h2, h3, h4, h5) {
   font-size: var(--sg-size-body);
   font-weight: 700;
   line-height: 1.5;
@@ -187,13 +186,10 @@ a.btn:not(.btn-lg) {
   --bs-btn-active-border-color: var(--sg-error-text);
 }
 
-/* Opens the delete question, so it stays quiet */
+/* Opens the delete question, so it stays quiet. Only the button that confirms is red. */
 .btn-delete {
-  --bs-btn-color: var(--sg-error-text);
-  --bs-btn-hover-color: var(--sg-error-text);
-  --bs-btn-hover-bg: var(--sg-error-bg);
-  --bs-btn-active-color: var(--sg-error-text);
-  --bs-btn-active-bg: var(--sg-error-bg);
+  --bs-btn-hover-bg: var(--sg-quiet-bg);
+  --bs-btn-active-bg: var(--sg-quiet-bg);
 }
 
 .form-label {
@@ -435,6 +431,7 @@ a.btn:not(.btn-lg) {
 }
 
 .password-box .btn {
+  padding-inline: 0;
   position: absolute;
   right: 0;
   top: 0;
@@ -455,8 +452,13 @@ a.btn:not(.btn-lg) {
   margin: 0;
 }
 
+/* No box, so the blue underlined name shows that it can be pressed */
 .demo-accounts .btn {
-  --bs-btn-border-color: var(--sg-border);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-color: var(--sg-primary);
+  --bs-btn-padding-x: var(--sg-space-8);
+  text-decoration: underline;
 }
 
 @media (min-width: 992px) {
@@ -469,36 +471,11 @@ a.btn:not(.btn-lg) {
     align-items: center;
     display: flex;
     justify-content: center;
-    overflow: hidden;
     padding: var(--sg-space-48);
-    position: relative;
-  }
-
-  /* Two soft circles behind the text */
-  .login-brand::before,
-  .login-brand::after {
-    background: color-mix(in srgb, var(--sg-on-primary) 6%, transparent);
-    border-radius: 50%;
-    content: '';
-    height: 28rem;
-    position: absolute;
-    width: 28rem;
-  }
-
-  .login-brand::before {
-    right: -10rem;
-    top: -10rem;
-  }
-
-  .login-brand::after {
-    bottom: -14rem;
-    left: -8rem;
   }
 
   .login-brand-content {
     max-width: 28rem;
-    position: relative;
-    z-index: 1;
   }
 
   .login-logo {
@@ -680,6 +657,11 @@ a.btn:not(.btn-lg) {
   .app-role {
     display: none;
   }
+
+  /* With very large text, the last items are still in reach */
+  .app-menu {
+    overflow-x: auto;
+  }
 }
 
 @media (min-width: 768px) {
@@ -762,8 +744,6 @@ a.btn:not(.btn-lg) {
 }
 
 .initials {
-  background: var(--sg-primary);
-  color: var(--sg-on-primary);
   font-size: var(--sg-size-title);
   font-weight: 600;
 }
@@ -796,6 +776,12 @@ a.btn:not(.btn-lg) {
 .profile-details dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* Spaces are enough here, without a line between the details */
+.profile-card .profile-details > div {
+  border-top: 0;
+  padding: var(--sg-space-8) 0;
 }
 
 /* Shifts: shared by My shifts and Team shifts */
@@ -847,8 +833,8 @@ a.btn:not(.btn-lg) {
 
 .day-card {
   align-items: center;
-  flex-direction: row;
-  gap: var(--sg-space-16);
+  flex-flow: row wrap;
+  gap: var(--sg-space-8) var(--sg-space-16);
   min-height: 5rem;
   padding: var(--sg-space-16) var(--sg-space-16);
 }
@@ -901,7 +887,8 @@ a.btn:not(.btn-lg) {
 
 .day-shifts {
   display: grid;
-  flex: 1;
+  /* With large text or on a very narrow screen, the shifts go below the day */
+  flex: 1 1 10rem;
   gap: var(--sg-space-8);
   min-width: 0;
 }
@@ -1017,10 +1004,11 @@ a.btn:not(.btn-lg) {
 
 /* Team shifts */
 .shift-block {
-  background: var(--sg-primary-tint);
-  border: 1px solid var(--sg-primary-line);
+  background: var(--sg-card-bg);
+  /* Easy to see, so that a shift never looks like an empty day */
+  border: 1px solid var(--sg-input-border);
   border-radius: var(--sg-radius-small);
-  color: var(--sg-primary-dark);
+  color: var(--sg-text);
   display: block;
   font-weight: 600;
   min-height: var(--sg-control);
@@ -1110,8 +1098,8 @@ a.btn:not(.btn-lg) {
   height: 6.25rem;
 }
 
-.team-grid .is-today {
-  background: var(--sg-page-bg);
+.team-grid .is-empty {
+  background: var(--sg-quiet-bg);
 }
 
 .team-grid .shift-block {
@@ -1141,11 +1129,29 @@ a.btn:not(.btn-lg) {
 }
 
 /* Dashboard */
+/* The week can wrap, so that Refresh stays on one line */
+.dashboard-heading {
+  flex-wrap: wrap;
+}
+
+.dashboard-heading > div {
+  flex: 1 1 9rem;
+}
+
 .dashboard-totals {
-  display: grid;
-  gap: var(--sg-space-16);
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-space-16) var(--sg-space-8);
   margin: 0 0 var(--sg-space-24);
+}
+
+/* The totals share one row, below the alerts */
+.dashboard-totals > div {
+  flex: 1 1 6.5rem;
+}
+
+.dashboard-totals > .dashboard-alerts {
+  flex-basis: 100%;
 }
 
 .dashboard-totals > div,
@@ -1159,12 +1165,18 @@ a.btn:not(.btn-lg) {
   font-weight: 400;
 }
 
+.dashboard-alerts dt {
+  color: var(--sg-text);
+  font-size: var(--sg-size-body);
+  font-weight: 700;
+}
+
 .dashboard-totals dd {
   margin: var(--sg-space-8) 0 0;
 }
 
 .dashboard-figure {
-  font-size: var(--sg-size-large);
+  font-size: var(--sg-size-title);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -1178,8 +1190,19 @@ a.btn:not(.btn-lg) {
 }
 
 .alert-counts li {
+  align-items: center;
   display: flex;
+  gap: var(--sg-space-16);
   justify-content: space-between;
+}
+
+.alert-counts strong {
+  font-size: var(--sg-size-large);
+  line-height: 1.25;
+}
+
+.alert-counts .is-zero strong {
+  font-size: var(--sg-size-body);
 }
 
 /* Only an alert that happened gets its colour */
@@ -1203,13 +1226,22 @@ a.btn:not(.btn-lg) {
 
 .week-bars li {
   align-items: center;
-  display: grid;
-  gap: var(--sg-space-16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-space-8) var(--sg-space-16);
+}
+
+.week-bars li > :first-child {
   /* Wide enough for "Week of 30 Nov" on one line */
-  grid-template-columns: 7.75rem minmax(0, 1fr) 5.5rem;
+  width: 7.75rem;
+}
+
+.week-bars strong {
+  width: 5.5rem;
 }
 
 .week-bar {
+  flex: 1 1 4rem;
   background: var(--sg-primary-tint);
   border-radius: var(--sg-radius-small);
   height: 1.25rem;
@@ -1220,6 +1252,10 @@ a.btn:not(.btn-lg) {
   background: var(--sg-primary);
   display: block;
   height: 100%;
+}
+
+.dashboard-people {
+  margin-bottom: var(--sg-space-24);
 }
 
 .dashboard-team {
@@ -1244,8 +1280,15 @@ a.btn:not(.btn-lg) {
 
 /* Alert limits */
 .limits-card {
-  max-width: 32rem;
+  max-width: 40rem;
   padding: var(--sg-space-24);
+}
+
+.limits-fields {
+  display: grid;
+  gap: var(--sg-space-24);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin-bottom: var(--sg-space-24);
 }
 
 .limits-input {
@@ -1519,6 +1562,12 @@ body:has(.shift-dialog[open]) {
   gap: var(--sg-space-16);
 }
 
+/* The delete question: two answers of the same width */
+.dialog-buttons.is-question {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
 /* Away from Save and Cancel: at the other end, or further down on phones */
 .dialog-buttons .btn-delete {
   margin-left: auto;
@@ -1568,18 +1617,35 @@ body:has(.shift-dialog[open]) {
 
 /* A phone at 200% zoom */
 @media (max-width: 299.98px) {
-  .day-card {
-    align-items: stretch;
-    flex-direction: column;
+  .week-buttons,
+  .page-heading,
+  .notice:has(.btn) {
+    flex-wrap: wrap;
+  }
+
+  .notice > :is(span, div) {
+    flex: 1 1 6rem;
+  }
+
+  .app-account {
     gap: var(--sg-space-8);
   }
 
-  .week-buttons {
-    flex-wrap: wrap;
+  .sg-badge {
+    white-space: normal;
   }
 }
 
 @media (min-width: 768px) {
+  /* Side by side, so that each number stays close to its badge */
+  .alert-counts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .alert-counts li {
+    justify-content: flex-start;
+  }
+
   .my-week > .card {
     padding: var(--sg-space-24);
   }

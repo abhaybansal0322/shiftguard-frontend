@@ -102,7 +102,7 @@ export default function TeamShiftsPage() {
               <tr>
                 <th scope="col">Employee</th>
                 {days.map((date) => (
-                  <th key={date} scope="col" className={date === today ? 'is-today' : undefined}>
+                  <th key={date} scope="col">
                     <DayLabel date={date} />
                   </th>
                 ))}
@@ -128,7 +128,7 @@ export default function TeamShiftsPage() {
                       )}
                     </th>
                     {days.map((date) => (
-                      <td key={date} className={date === today ? 'is-today' : undefined}>
+                      <td key={date} className={own && !own.some(on(date)) ? 'is-empty' : undefined}>
                         {own ? (
                           own.filter(on(date)).map((shift) => <ShiftBlock key={shift.id} shift={shift} onOpen={openForm} />)
                         ) : (
@@ -170,7 +170,7 @@ export default function TeamShiftsPage() {
     <>
       <title>Team shifts · ShiftGuard</title>
       <div className="page-heading">
-        <h1 className="h3 mb-0">Team shifts</h1>
+        <h1 className="mb-0">Team shifts</h1>
         {team.data?.length !== 0 && (
           <button
             type="button"

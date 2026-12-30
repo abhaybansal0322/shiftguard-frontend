@@ -70,50 +70,52 @@ function LimitsForm({ limits }) {
           {error}
         </p>
       )}
-      {FIELDS.map(({ name, label, min, max }) => (
-        <div key={name} className="mb-4">
-          <label className="form-label" htmlFor={name}>
-            {label}
-          </label>
-          <div className="limits-input">
-            <input
-              id={name}
-              name={name}
-              type="number"
-              inputMode="decimal"
-              min={min}
-              max={max}
-              step="0.1"
-              className="form-control"
-              value={values[name]}
-              onChange={(event) => {
-                // Otherwise "Limits saved." could show next to a number that was not sent
-                if (busy) return
-                setValues({ ...values, [name]: event.target.value })
-                setStatus('idle')
-              }}
-              aria-invalid={Boolean(mistakes[name])}
-              aria-describedby={`${name}-range${mistakes[name] ? ` ${name}-error` : ''}`}
-            />
-            <span>hours</span>
+      <div className="limits-fields">
+        {FIELDS.map(({ name, label, min, max }) => (
+          <div key={name}>
+            <label className="form-label" htmlFor={name}>
+              {label}
+            </label>
+            <div className="limits-input">
+              <input
+                id={name}
+                name={name}
+                type="number"
+                inputMode="decimal"
+                min={min}
+                max={max}
+                step="0.1"
+                className="form-control"
+                value={values[name]}
+                onChange={(event) => {
+                  // Otherwise "Limits saved." could show next to a number that was not sent
+                  if (busy) return
+                  setValues({ ...values, [name]: event.target.value })
+                  setStatus('idle')
+                }}
+                aria-invalid={Boolean(mistakes[name])}
+                aria-describedby={`${name}-range${mistakes[name] ? ` ${name}-error` : ''}`}
+              />
+              <span>hours</span>
+            </div>
+            <p className="form-text mb-0" id={`${name}-range`}>
+              From {min} to {max} hours
+            </p>
+            <FieldError id={`${name}-error`} message={mistakes[name]} />
           </div>
-          <p className="form-text mb-0" id={`${name}-range`}>
-            From {min} to {max} hours
-          </p>
-          <FieldError id={`${name}-error`} message={mistakes[name]} />
-        </div>
-      ))}
+        ))}
+      </div>
       <p>These limits apply to everyone, straight away.</p>
-      <p className="text-body-secondary">
-        {saved.updatedAt
-          ? `Last changed by ${saved.updatedBy} on ${dateAndTime(saved.updatedAt)}`
-          : 'These are the starting limits.'}
-      </p>
       <div className="dialog-buttons">
         <BusyButton type="submit" busy={busy}>
           Save
         </BusyButton>
       </div>
+      <p className="text-body-secondary small mt-3 mb-0">
+        {saved.updatedAt
+          ? `Last changed by ${saved.updatedBy} on ${dateAndTime(saved.updatedAt)}`
+          : 'These are the starting limits.'}
+      </p>
     </form>
   )
 }
@@ -123,7 +125,7 @@ export default function AlertLimitsPage() {
   return (
     <>
       <title>Alert limits · ShiftGuard</title>
-      <h1 className="h3 mb-4">Alert limits</h1>
+      <h1 className="mb-4">Alert limits</h1>
       {error && <LoadError message={error.message} onTryAgain={reload} />}
       {limits && <LimitsForm limits={limits} />}
       {!limits && !error && (
