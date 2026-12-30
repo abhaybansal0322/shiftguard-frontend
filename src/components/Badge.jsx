@@ -14,8 +14,8 @@ const BADGES = {
 }
 
 /** An alert, a support status or an urgency. Always an icon and a word, never only a colour. Shows a count above 1. */
-export default function Badge({ type, count = 1 }) {
-  const { word, icon, look } = BADGES[type]
+export default function Badge({ type, count = 1, look = BADGES[type].look }) {
+  const { word, icon } = BADGES[type]
   return (
     <span className={`sg-badge ${look}`}>
       <i className={`bi ${icon}`} aria-hidden="true" />

@@ -72,7 +72,7 @@ export default function SupportForm({ draft, managerName, onChange, onSend, onCl
           <textarea
             id="message"
             name="message"
-            rows="6"
+            rows="4"
             className="form-control"
             value={message}
             onChange={change}
@@ -104,8 +104,11 @@ export default function SupportForm({ draft, managerName, onChange, onSend, onCl
           ))}
           <FieldError id="urgency-error" message={mistakes.urgency} />
         </fieldset>
-        <p>
-          Only you and your line manager, {managerName}, can read this. You cannot edit or delete it after sending.
+        <p className="notice notice-private">
+          <i className="bi bi-lock" aria-hidden="true" />
+          <span>
+            Only you and your line manager, {managerName}, can read this. You cannot edit or delete it after sending.
+          </span>
         </p>
         {/* Next to Send, so it is on screen on a phone */}
         {error && (

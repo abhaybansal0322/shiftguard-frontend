@@ -10,7 +10,7 @@ import useLoad from '../useLoad.js'
 import useSupportDrafts from '../useSupportDrafts.js'
 
 /** Without requests, it is loading. Managers see names and never the messages, because others may see the screen. */
-function RequestList({ requests, isManager }) {
+function RequestList({ requests, isManager, isResolved }) {
   if (!requests) {
     return (
       <div className="request-list">
@@ -23,17 +23,21 @@ function RequestList({ requests, isManager }) {
     )
   }
   return (
-    <ul className="request-list">
+    <ul className={`request-list ${isResolved ? 'is-resolved' : ''}`}>
       {requests.map(({ id, employeeName, status, urgency, createdAt, message }) => (
         <li key={id}>
           <Link to={`/support/${id}`} className="card request-row">
             {isManager && <span className="fw-semibold">{employeeName}</span>}
             <span className="request-badges">
               <Badge type={status} />
-              <Badge type={urgency} />
+              {isManager && <Badge type={urgency} look={isResolved ? 'badge-plain' : undefined} />}
             </span>
-            <span className="text-body-secondary">Sent {dateAndTime(createdAt)}</span>
             {!isManager && <span className="request-preview">{message}</span>}
+            <span className="request-sent">
+              Sent {dateAndTime(createdAt)}
+              {/* Down here, so that a red badge does not draw the eye before the status */}
+              {!isManager && <Badge type={urgency} />}
+            </span>
           </Link>
         </li>
       ))}
@@ -47,7 +51,7 @@ function ManagerSupport() {
   const resolved = requests?.filter(({ status }) => status === 'RESOLVED')
   return (
     <>
-      <h1 className="h3 mb-4">Support</h1>
+      <h1 className="mb-4">Support</h1>
       {error && <LoadError message={error.message} onTryAgain={reload} />}
       {requests?.length === 0 && (
         <EmptyCard icon="bi-chat-heart" heading="No one has asked for support.">
@@ -56,7 +60,7 @@ function ManagerSupport() {
       )}
       {(requests ? requests.length > 0 : !error) && (
         <>
-          <h2 className="h5">To handle</h2>
+          <h2>To handle</h2>
           {toHandle?.length === 0 ? (
             <p className="text-body-secondary mb-4">Nothing to handle right now.</p>
           ) : (
@@ -66,8 +70,8 @@ function ManagerSupport() {
       )}
       {resolved?.length > 0 && (
         <>
-          <h2 className="h5">Resolved</h2>
-          <RequestList requests={resolved} isManager />
+          <h2 className="text-body-secondary">Resolved</h2>
+          <RequestList requests={resolved} isManager isResolved />
         </>
       )}
     </>
@@ -80,7 +84,7 @@ function EmployeeSupport({ managerName }) {
   return (
     <>
       <div className="page-heading">
-        <h1 className="h3 mb-0">Support</h1>
+        <h1 className="mb-0">Support</h1>
         <button type="button" className="btn btn-primary" onClick={() => support.open('new')}>
           <i className="bi bi-chat-heart me-2" aria-hidden="true" />
           Ask for support

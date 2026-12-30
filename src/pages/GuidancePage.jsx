@@ -20,7 +20,7 @@ function Answer({ answer, onAsk }) {
 
   return (
     <section className={`card guidance-card ${isEmergency ? 'guidance-emergency' : ''}`}>
-      <h2 className="h4" ref={heading} tabIndex={-1}>
+      <h2 ref={heading} tabIndex={-1}>
         {isEmergency && <i className="bi bi-exclamation-triangle-fill me-2" aria-hidden="true" />}
         {title}
       </h2>
@@ -30,7 +30,7 @@ function Answer({ answer, onAsk }) {
       {contacts.length > 0 && (
         <div className="call-buttons">
           {contacts.map(({ name, phone }) => (
-            <a key={phone} href={`tel:${phone}`} className="btn btn-danger btn-lg">
+            <a key={phone} href={`tel:${phone}`} className={`btn btn-lg ${isEmergency ? 'btn-danger' : 'btn-call'}`}>
               <i className="bi bi-telephone-fill me-2" aria-hidden="true" />
               Call {phone}{' '}
               <span className="d-block fs-6 fw-normal">{name}</span>
@@ -45,7 +45,7 @@ function Answer({ answer, onAsk }) {
           </li>
         ))}
       </ul>
-      <p className="fw-semibold mb-0">
+      <p className="next-step">
         <PhoneText text={nextStep} />
       </p>
       {onAsk && !isEmergency && (
@@ -121,7 +121,7 @@ export default function GuidancePage({ profile }) {
   return (
     <>
       <title>Guidance · ShiftGuard</title>
-      <h1 className="h3 mb-3">Guidance</h1>
+      <h1 className="mb-3">Guidance</h1>
       <button type="button" className="btn btn-danger btn-lg help-now" onClick={helpNow}>
         <i className="bi bi-exclamation-triangle-fill me-2" aria-hidden="true" />
         I need help now
@@ -135,76 +135,78 @@ export default function GuidancePage({ profile }) {
           <i className="bi bi-telephone" aria-hidden="true" />
           <PhoneText text="In danger right now? Call 112. For mental health support, call Tele MANAS on 14416." />
         </p>
-        <p>This is general guidance, not medical advice.</p>
-        <h2 className="h5">Suggested questions</h2>
-        <ul className="suggested-questions">
-          {SUGGESTED_QUESTIONS[profile.role].map((suggestion) => (
-            <li key={suggestion}>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                onClick={() => {
-                  if (busy) return
-                  changeQuestion(suggestion)
-                  // Brings Ask on screen on a phone, and Enter then sends the question
-                  askButton.current.focus()
+        <p className="small">This is general guidance, not medical advice.</p>
+        <section className="card question-card">
+          <h2>Suggested questions</h2>
+          <ul className="suggested-questions">
+            {SUGGESTED_QUESTIONS[profile.role].map((suggestion) => (
+              <li key={suggestion}>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    if (busy) return
+                    changeQuestion(suggestion)
+                    // Brings Ask on screen on a phone, and Enter then sends the question
+                    askButton.current.focus()
+                  }}
+                >
+                  {suggestion}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault()
+              ask()
+            }}
+          >
+            <label className="form-label" htmlFor="question">
+              Your question
+            </label>
+            {/* No maxLength, because cutting a pasted text could hide a message about danger from the backend */}
+            <textarea
+              id="question"
+              ref={box}
+              rows="3"
+              className="form-control"
+              autoComplete="off"
+              value={question}
+              onChange={(event) => changeQuestion(event.target.value)}
+              aria-invalid={Boolean(mistake)}
+              aria-describedby={`question-hint question-length${mistake ? ' question-error' : ''}`}
+            />
+            <p className="form-text mb-0" id="question-hint">
+              Please do not type names or personal details.
+            </p>
+            <p className="form-text mb-0" id="question-length">
+              {lengthHint(question, MAX_LENGTH)}
+            </p>
+            <FieldError id="question-error" message={mistake} />
+            {error && (
+              <p className="notice notice-error mt-3 mb-0" role="alert">
+                <i className="bi bi-exclamation-circle" aria-hidden="true" />
+                {error} Your question is still here, so you can try again.
+              </p>
+            )}
+            <div className="dialog-buttons mt-3">
+              <BusyButton
+                ref={askButton}
+                type="submit"
+                busy={busy}
+                busyText="Asking…"
+                onKeyDown={(event) => {
+                  // Enter held down on a suggested question repeats here, after the focus has moved
+                  if (event.key === 'Enter' && event.repeat) event.preventDefault()
                 }}
               >
-                {suggestion}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            ask()
-          }}
-        >
-          <label className="form-label" htmlFor="question">
-            Your question
-          </label>
-          {/* No maxLength, because cutting a pasted text could hide a message about danger from the backend */}
-          <textarea
-            id="question"
-            ref={box}
-            rows="3"
-            className="form-control"
-            autoComplete="off"
-            value={question}
-            onChange={(event) => changeQuestion(event.target.value)}
-            aria-invalid={Boolean(mistake)}
-            aria-describedby={`question-hint question-length${mistake ? ' question-error' : ''}`}
-          />
-          <p className="form-text mb-0" id="question-hint">
-            Please do not type names or personal details.
-          </p>
-          <p className="form-text mb-0" id="question-length">
-            {lengthHint(question, MAX_LENGTH)}
-          </p>
-          <FieldError id="question-error" message={mistake} />
-          {error && (
-            <p className="notice notice-error mt-3 mb-0" role="alert">
-              <i className="bi bi-exclamation-circle" aria-hidden="true" />
-              {error} Your question is still here, so you can try again.
-            </p>
-          )}
-          <div className="dialog-buttons mt-3">
-            <BusyButton
-              ref={askButton}
-              type="submit"
-              busy={busy}
-              busyText="Asking…"
-              onKeyDown={(event) => {
-                // Enter held down on a suggested question repeats here, after the focus has moved
-                if (event.key === 'Enter' && event.repeat) event.preventDefault()
-              }}
-            >
-              Ask
-            </BusyButton>
-          </div>
-        </form>
+                Ask
+              </BusyButton>
+            </div>
+          </form>
+        </section>
       </div>
       {answer && !isEmergency && (
         // Starts empty. Never copy the question into the request, because the line manager would read it.

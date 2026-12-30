@@ -5,7 +5,7 @@ export default function MessageCard({ title, heading, icon, children }) {
       <title>{`${title} · ShiftGuard`}</title>
       <div className="card-body p-4 p-md-5">
         <i className={`bi ${icon} message-icon`} aria-hidden="true" />
-        <h1 className="h3 mt-4">{heading}</h1>
+        <h1 className="mt-4">{heading}</h1>
         {children}
       </div>
     </section>

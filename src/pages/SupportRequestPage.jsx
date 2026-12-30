@@ -84,7 +84,7 @@ function RequestDetails({ id, isManager, backLink }) {
         <i className="bi bi-arrow-left me-2" aria-hidden="true" />
         Back to Support
       </Link>
-      <h1 className="h3 mb-4" ref={heading} tabIndex={-1}>
+      <h1 className="mb-4" ref={heading} tabIndex={-1}>
         Support request
       </h1>
       {/* Always on the page, so that screen readers notice when the text changes */}
@@ -101,32 +101,24 @@ function RequestDetails({ id, isManager, backLink }) {
       {!request && !error && <Placeholder />}
       {request && (
         <section className="card request-card p-4">
-          <h2 className="h4">{request.employeeName}</h2>
-          {isManager && (
-            <Link to={`/team-shifts?person=${request.employeeId}`} className="text-link align-self-start">
-              See {request.employeeName.split(' ')[0]}’s shifts
-            </Link>
-          )}
+          <h2>{request.employeeName}</h2>
           <p className="request-badges">
             <Badge type={request.status} />
             <Badge type={request.urgency} />
           </p>
           <dl className="profile-details">
             <div>
-              <dt>Sent</dt>
-              <dd>{dateAndTime(request.createdAt)}</dd>
-            </div>
-            <div>
-              <dt>Last updated</dt>
-              <dd>{dateAndTime(request.updatedAt)}</dd>
-            </div>
-            <div>
               <dt>Message</dt>
               <dd className="request-message">{request.message}</dd>
             </div>
           </dl>
+          {isManager && (
+            <Link to={`/team-shifts?person=${request.employeeId}`} className="text-link align-self-start mt-2">
+              See {request.employeeName.split(' ')[0]}’s shifts
+            </Link>
+          )}
           {isManager && request.status !== 'RESOLVED' && (
-            <div className="dialog-buttons mt-4">
+            <div className="dialog-buttons mt-3">
               <BusyButton
                 busy={busy}
                 onClick={() => {
@@ -138,6 +130,16 @@ function RequestDetails({ id, isManager, backLink }) {
               </BusyButton>
             </div>
           )}
+          <dl className="request-dates">
+            <div>
+              <dt>Sent</dt>
+              <dd>{dateAndTime(request.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>Last updated</dt>
+              <dd>{dateAndTime(request.updatedAt)}</dd>
+            </div>
+          </dl>
         </section>
       )}
       {asking && <ResolveQuestion onResolve={() => changeStatus('RESOLVED')} onClose={() => setAsking(false)} />}

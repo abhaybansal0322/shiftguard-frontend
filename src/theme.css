@@ -3,7 +3,7 @@
   --sg-primary: #0B5CAB;
   --sg-page-bg: #F4F7FB;
   --sg-card-bg: #FFFFFF;
-  --sg-quiet-bg: #ECF1F7; /* a day with no shift */
+  --sg-quiet-bg: #ECF1F7; /* a day with no shift, a resolved request, the privacy line */
   --sg-border: #E3E9F2;
   --sg-input-border: #6B7A90; /* input boxes */
   --sg-text: #1F2937;
@@ -162,7 +162,7 @@ a.btn:not(.btn-lg) {
   --bs-btn-active-border-color: var(--sg-primary);
 }
 
-/* Only for the button that confirms a delete and the emergency buttons in Guidance */
+/* Only for the button that confirms a delete, "I need help now" and the emergency card */
 .btn-danger {
   font-weight: 600;
   --bs-btn-bg: var(--sg-error-text);
@@ -171,6 +171,20 @@ a.btn:not(.btn-lg) {
   --bs-btn-hover-border-color: var(--sg-error-dark);
   --bs-btn-active-bg: var(--sg-error-dark);
   --bs-btn-active-border-color: var(--sg-error-dark);
+}
+
+/* The call buttons in a general answer. It can follow a message about danger that our check missed, so they are red too. */
+.btn-call {
+  font-weight: 600;
+  --bs-btn-color: var(--sg-error-text);
+  --bs-btn-bg: var(--sg-card-bg);
+  --bs-btn-border-color: var(--sg-error-text);
+  --bs-btn-hover-color: var(--sg-error-text);
+  --bs-btn-hover-bg: var(--sg-error-bg);
+  --bs-btn-hover-border-color: var(--sg-error-text);
+  --bs-btn-active-color: var(--sg-error-text);
+  --bs-btn-active-bg: var(--sg-error-bg);
+  --bs-btn-active-border-color: var(--sg-error-text);
 }
 
 /* Opens the delete question, so it stays quiet */
@@ -253,6 +267,11 @@ a.btn:not(.btn-lg) {
 .notice-success {
   background: var(--sg-normal-bg);
   color: var(--sg-normal-text);
+}
+
+.notice-private {
+  background: var(--sg-quiet-bg);
+  color: var(--sg-text);
 }
 
 .notice-list {
@@ -1266,6 +1285,13 @@ a.btn:not(.btn-lg) {
   border-color: var(--sg-primary);
 }
 
+/* Handled, so quieter than the requests above it */
+.is-resolved .request-row {
+  background: var(--sg-quiet-bg);
+  box-shadow: none;
+  color: var(--sg-text-muted);
+}
+
 .request-badges {
   display: flex;
   flex-wrap: wrap;
@@ -1280,6 +1306,15 @@ a.btn:not(.btn-lg) {
   overflow-wrap: anywhere;
 }
 
+.request-sent {
+  align-items: center;
+  color: var(--sg-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--sg-size-small);
+  gap: var(--sg-space-8);
+}
+
 .request-card {
   max-width: 48rem;
 }
@@ -1289,12 +1324,39 @@ a.btn:not(.btn-lg) {
   white-space: pre-wrap;
 }
 
+.request-dates {
+  border-top: 1px solid var(--sg-border);
+  color: var(--sg-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--sg-size-small);
+  gap: var(--sg-space-8) var(--sg-space-32);
+  margin: var(--sg-space-24) 0 0;
+  padding-top: var(--sg-space-16);
+}
+
+.request-dates :is(dt, dd) {
+  font-weight: 400;
+  margin: 0;
+}
+
 .urgency-option {
   align-items: flex-start;
+  border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius-small);
+  cursor: pointer;
   display: flex;
   gap: var(--sg-space-16);
+  margin-bottom: var(--sg-space-8);
   min-height: var(--sg-control);
-  padding: var(--sg-space-8) 0;
+  padding: var(--sg-space-8) var(--sg-space-16);
+}
+
+/* The thicker edge and the filled circle show the choice without colour */
+.urgency-option:has(:checked) {
+  background: var(--sg-primary-tint);
+  border-color: var(--sg-primary);
+  box-shadow: inset 0 0 0 2px var(--sg-primary);
 }
 
 .urgency-option .form-check-input {
@@ -1318,6 +1380,10 @@ a.btn:not(.btn-lg) {
 
 .guidance-card {
   margin-bottom: var(--sg-space-24);
+}
+
+.guidance-card,
+.question-card {
   padding: var(--sg-space-16);
 }
 
@@ -1327,6 +1393,21 @@ a.btn:not(.btn-lg) {
 
 .guidance-card li {
   margin-bottom: var(--sg-space-8);
+}
+
+.guidance-card .next-step {
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Tips that are easy to scan, then the next step below a line. The emergency card keeps its own look. */
+.guidance-card:not(.guidance-emergency) li + li {
+  margin-top: var(--sg-space-16);
+}
+
+.guidance-card:not(.guidance-emergency) .next-step {
+  border-top: 1px solid var(--sg-border);
+  padding-top: var(--sg-space-16);
 }
 
 .guidance-emergency {
@@ -1343,7 +1424,7 @@ a.btn:not(.btn-lg) {
 .call-buttons {
   display: grid;
   gap: var(--sg-space-16);
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   margin: var(--sg-space-8) 0 var(--sg-space-16);
 }
 
@@ -1449,6 +1530,21 @@ body:has(.shift-dialog[open]) {
     top: calc(var(--sg-bar-height) + var(--sg-space-8));
   }
 
+  /* Two columns only where each question fits in two lines, also with large text */
+  .suggested-questions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  .suggested-questions .btn {
+    font-size: var(--sg-size-small);
+    height: 100%;
+    line-height: 1.25;
+    padding-inline: var(--sg-space-8);
+    width: 100%;
+  }
+
+  .help-now,
   .week-buttons,
   .week-filter {
     width: 100%;
