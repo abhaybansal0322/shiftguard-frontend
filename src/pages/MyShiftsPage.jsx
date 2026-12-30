@@ -96,7 +96,7 @@ export default function MyShiftsPage({ managerName }) {
   }
 
   return (
-    <>
+    <div className="my-shifts">
       <title>My shifts · ShiftGuard</title>
       <h1 className="h3 mb-4">My shifts</h1>
       <AskForSupport support={support} managerName={managerName}>
@@ -130,6 +130,6 @@ export default function MyShiftsPage({ managerName }) {
           onClose={() => setLogging(null)}
         />
       )}
-    </>
+    </div>
   )
 }

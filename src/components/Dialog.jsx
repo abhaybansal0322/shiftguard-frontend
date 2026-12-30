@@ -16,10 +16,10 @@ export default function Dialog({ ref, title, small, onClose, children }) {
       onClose={onClose}
       aria-labelledby="dialog-title"
     >
-      <h2 className="h4 mb-4" id="dialog-title">
+      <h2 className="dialog-title" id="dialog-title">
         {title}
       </h2>
-      {children}
+      <div className="dialog-body">{children}</div>
     </dialog>
   )
 }

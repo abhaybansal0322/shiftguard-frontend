@@ -4,37 +4,38 @@ import AlertBadges from './AlertBadges.jsx'
 import Placeholder from './Placeholder.jsx'
 import SupportButton from './SupportButton.jsx'
 
-/** The current or next shift, and the hours this week. Without a week, it is loading. */
+/** The current or next shift, then the hours this week. Without a week, it is loading. */
 export default function MyWeekCard({ week, onAsk }) {
   const next = week?.nextShift
   const hasStarted = next && next.startTime <= getNow()
   const over = week ? week.hoursThisWeek - week.maxWeeklyHours : 0
   return (
-    <div className="card my-week">
-      <section>
-        <h2 className="my-week-heading">{hasStarted ? 'Current shift' : 'Next shift'}</h2>
+    <div className="my-week">
+      <section className={`card ${next || !week ? 'next-shift' : ''} ${week ? '' : 'is-loading'}`}>
+        <h2>{hasStarted ? 'Current shift' : 'Next shift'}</h2>
         {!week && <Placeholder />}
         {week && !next && <p className="mb-0">Nothing planned yet. Enjoy your time off.</p>}
         {next && (
           <>
-            <p className="my-week-day">{hasStarted ? 'Happening now' : relativeDay(dateOf(next.startTime))}</p>
-            <p className="my-week-time">{shiftTimes(next)}</p>
+            <p className="next-shift-day">{hasStarted ? 'Happening now' : relativeDay(dateOf(next.startTime))}</p>
+            {/* The space that never breaks keeps "ends Wed" in one piece on a phone */}
+            <p className="next-shift-time">{shiftTimes(next).replace('ends ', 'ends\u00a0')}</p>
             {week.restBeforeNextShift !== null && (
-              <p className="text-body-secondary mb-2">
+              <p className="text-body-secondary mb-0">
                 {formatLength(Math.floor(week.restBeforeNextShift * 60 + 1e-6))} of rest before it
               </p>
             )}
             <AlertBadges alerts={next.alerts} showMessages />
-            <SupportButton shift={next} onAsk={onAsk} />
+            <SupportButton shift={next} onAsk={onAsk} look="btn-primary mt-3" />
           </>
         )}
       </section>
-      <section>
-        <h2 className="my-week-heading">Hours this week</h2>
+      <section className="card">
+        <h2>Hours this week</h2>
         {!week && <Placeholder />}
         {week && (
           <>
-            <p className="my-week-day">
+            <p className="week-hours">
               {roundHours(week.hoursThisWeek)} of {hoursText(week.maxWeeklyHours)}
             </p>
             {/* The text says the same, so screen readers skip the bar */}
